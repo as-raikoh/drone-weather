@@ -139,10 +139,10 @@
       .verdict.warn { background: var(--warn-bg); color: var(--warn); }
       .verdict.danger { background: var(--danger-bg); color: var(--danger); }
       .hero .grid {
-        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
         margin-top: 14px; border-top: 1px solid rgba(157, 180, 192, .25); padding-top: 12px;
       }
-      @media (max-width: 560px) { .hero .grid { grid-template-columns: repeat(2, 1fr); } .hero .bignum { font-size: 64px; } }
+      @media (max-width: 560px) { .hero .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero .bignum { font-size: 64px; } }
       .hero .cell .k { font-size: 11px; color: var(--hero-sub); font-weight: 700; }
       .hero .cell .v { font-size: 19px; font-weight: 700; }
       .hero .cell .v small { font-size: 12px; color: var(--hero-sub); font-weight: 500; }
@@ -160,16 +160,40 @@
       .popbar { display: inline-block; width: 110px; max-width: 38vw; height: 8px; border-radius: 999px; background: rgba(125,160,190,.35); overflow: hidden; vertical-align: middle; flex: 0 0 auto; }
       .popbar .popfill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg,#38bdf8,#2563eb); }
       .popbar.lg { width: 100%; }
-      .dailygrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-      @media (max-width: 560px) { .dailygrid { grid-template-columns: repeat(3, 1fr); gap: 6px; } .hero-wxbox { min-width: 76px; } }
-      .daycard { border: 1px solid var(--line); border-radius: 10px; background: var(--surface2); padding: 10px 8px; text-align: center; cursor: pointer; font: inherit; color: var(--ink); width: 100%; }
+      .dailygrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+      @media (max-width: 560px) { .dailygrid { gap: 6px; } .hero-wxbox { min-width: 76px; } }
+      .daycard { border: 1px solid var(--line); border-radius: 10px; background: var(--surface2); padding: 10px 5px; text-align: center; cursor: pointer; font: inherit; color: var(--ink); width: 100%; min-width: 0; overflow-wrap: anywhere; }
       .daycard.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--surface); }
       .daycard .dd { font-size: 12px; font-weight: 900; }
       .daycard .dw { font-size: 13px; font-weight: 900; margin-top: 2px; }
-      .daycard .temps { font-size: 14px; font-weight: 700; margin-top: 2px; }
+      .daycard .temps { font-size: 13px; font-weight: 700; margin-top: 2px; }
       .daycard .temps .hi { color: #dc2626; } .daycard .temps .lo { color: #2563eb; }
       @media (prefers-color-scheme: dark) { .daycard .temps .hi { color: #f87171; } .daycard .temps .lo { color: #60a5fa; } }
       .daycard .dpop { font-size: 11px; color: var(--ink2); margin-top: 5px; display: flex; flex-direction: column; gap: 3px; align-items: center; }
+
+      /* ---------- 向こう2週間（行リスト） ---------- */
+      .wklist { margin-top: 4px; }
+      .wkrow {
+        display: grid; grid-template-columns: 54px minmax(0, 1.15fr) minmax(0, .95fr) minmax(0, .9fr) 46px;
+        gap: 6px; align-items: center; padding: 7px 2px;
+        border-bottom: 1px solid var(--line); font-size: 13px;
+      }
+      .wkrow:last-child { border-bottom: 0; }
+      .wkrow.tap { cursor: pointer; border-radius: 6px; }
+      .wkrow.tap:active { background: var(--surface2); }
+      .wkrow.on { background: var(--surface2); box-shadow: inset 2px 0 0 var(--accent); }
+      .wkrow .wd1 { font-weight: 900; font-size: 13px; white-space: nowrap; }
+      .wkrow .wd2 { font-size: 11px; color: var(--accent); font-weight: 700; }
+      .wkrow .wwx { display: flex; align-items: center; gap: 6px; min-width: 0; }
+      .wkrow .wwx .wl { min-width: 0; }
+      .wkrow .wwx .wname { font-weight: 700; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+      .wkrow .wt { font-weight: 700; white-space: nowrap; font-size: 12.5px; }
+      .wkrow .wt .hi { color: #dc2626; } .wkrow .wt .lo { color: #2563eb; }
+      @media (prefers-color-scheme: dark) { .wkrow .wt .hi { color: #f87171; } .wkrow .wt .lo { color: #60a5fa; } }
+      .wkrow .wp { font-weight: 700; min-width: 0; }
+      .wkrow .wp .popbar { display: block; width: 100%; margin-top: 3px; }
+      .wkrow .ww { font-weight: 700; text-align: right; white-space: nowrap; }
+      .wkrow .ww small { font-size: 10px; color: var(--ink2); font-weight: 500; display: block; }
       .mincell .wx-top { display: flex; justify-content: center; margin-bottom: 2px; }
       .mincell .rainbar-mini { height: 5px; border-radius: 999px; background: var(--chip-bg); overflow: hidden; margin-top: 5px; }
       .mincell .rainbar-mini i { display: block; height: 100%; background: #2563eb; }
@@ -187,14 +211,14 @@
       .tabs button { border-radius: 999px; padding: 4px 14px; }
 
       /* ---------- minutely strip ---------- */
-      .minwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      .minrow { display: flex; gap: 6px; min-width: min-content; padding-bottom: 4px; }
+      .minrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-bottom: 4px; }
       .mincell {
-        flex: 0 0 86px; border: 1px solid var(--line); border-radius: 8px;
-        padding: 8px 6px; text-align: center; background: var(--surface2);
+        min-width: 0; border: 1px solid var(--line); border-radius: 8px;
+        padding: 8px 4px; text-align: center; background: var(--surface2);
+        overflow-wrap: anywhere;
       }
       .mincell .t { font-size: 12px; font-weight: 900; }
-      .mincell .w { font-size: 21px; font-weight: 700; }
+      .mincell .w { font-size: 19px; font-weight: 700; }
       .mincell .g, .mincell .p { font-size: 11px; color: var(--ink2); }
       .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: 1px; margin-right: 3px; }
       .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.danger { background: var(--danger); }
@@ -221,9 +245,9 @@
       .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 
       /* ---------- detail grid ---------- */
-      .dgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-      @media (max-width: 560px) { .dgrid { grid-template-columns: repeat(2, 1fr); } }
-      .dgrid .cell { background: var(--surface2); border-radius: 8px; padding: 10px; }
+      .dgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+      @media (max-width: 560px) { .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .dgrid .cell { background: var(--surface2); border-radius: 8px; padding: 10px; min-width: 0; overflow-wrap: anywhere; }
       .dgrid .k { font-size: 11px; color: var(--ink2); font-weight: 700; }
       .dgrid .v { font-size: 18px; font-weight: 700; }
       .dgrid .v small { font-size: 12px; color: var(--ink2); font-weight: 500; }
@@ -292,7 +316,7 @@
       <!-- ======== 地点 ======== -->
       <section class="card locbar" aria-label="地点の選択">
         <div>
-          <div class="locname" id="locName">増上寺・芝公園付近（東京）</div>
+          <div class="locname" id="locName">TTF（豊田市足助地区）</div>
         </div>
         <div class="btnrow">
           <button type="button" class="primary" id="btnGeo">現在地を使う</button>
@@ -305,6 +329,8 @@
         </form>
         <div class="results" id="searchResults" hidden></div>
         <div class="favs" id="favList" aria-label="お気に入り地点"></div>
+        <p class="tiny" style="margin:0">お気に入りはこの端末のブラウザ内に保存されます。履歴・サイトデータを消去すると消えるため、大事な地点は「リンク」をコピーしてメモ等に残してください。</p>
+        <p class="tiny" id="geoNote" style="margin:0" hidden></p>
         <p class="small" style="margin:0">すぐ下の地図をタップ、またはピンをドラッグしても地点を変えられます（予報はすべてその地点で表示されます）。</p>
       </section>
 
@@ -333,7 +359,7 @@
             <div class="scale"><span>0</span><span>5</span><span>10</span><span>15</span><span>20+</span></div>
           </div>
         </div>
-        <p class="mappoint">予報地点（ピンの位置）：<span id="mapPointName">増上寺・芝公園付近（東京）</span>　<span class="mono" id="locMeta">35.6574, 139.7479</span></p>
+        <p class="mappoint">予報地点（ピンの位置）：<span id="mapPointName">TTF（豊田市足助地区）</span>　<span class="mono" id="locMeta">35.1354, 137.3182</span></p>
         <div class="radarctl" id="radarCtl">
           <button type="button" class="primary" id="btnPlay">▶ 再生</button>
           <input type="range" id="radarSlider" min="0" max="0" step="1" value="0" aria-label="レーダーの時刻" />
@@ -391,6 +417,13 @@
         <h2 class="sec">向こう3日 <span class="sub">統合モデル・タップでその日に切替</span></h2>
         <div class="dailygrid" id="dailyGrid"></div>
         <p class="tiny" style="margin:6px 0 0">各日：代表天気アイコン／最高・最低気温／降水確率（最大）。風の詳細は下のモデル比較でその日を選んで確認できます。</p>
+      </section>
+
+      <!-- ======== 向こう2週間（全モデル平均） ======== -->
+      <section class="card" aria-label="向こう2週間の予報">
+        <h2 class="sec">向こう2週間 <span class="sub">全モデル平均・コンパクト表示</span></h2>
+        <div class="wklist" id="wkList"><p class="small">読み込み中…</p></div>
+        <p class="tiny" style="margin:6px 0 0">各値は、その日にデータのあるモデル（統合／JMA／ECMWF／GFS／ICON）の平均です。天気は最も多い予報を採用。8日目以降は精度が落ちるため目安としてご覧ください。先頭3日はタップで上の表示に切り替わります。</p>
       </section>
 
       <!-- ======== この先2時間（15分刻み） ======== -->
@@ -546,13 +579,28 @@
         { id: "icon_seamless", label: "ICON" }
       ];
       var state = {
-        lat: 35.6574, lon: 139.7479, name: "増上寺・芝公園付近（東京）",
+        lat: 35.1354, lon: 137.3182, name: "TTF（豊田市足助地区）",
         data: {},            // modelId -> api response
+        daily16: {},         // modelId -> daily16日分レスポンス（2週間表示用）
         dates: [],           // ["2026-11-29", ...]
         dateIdx: 0,
         range: "evening",
         favs: loadJSON("droneWxFavs", [])
       };
+
+      /* URLパラメータ（?lat=&lng=&name=）があればその地点を初期表示にする */
+      var urlParamLoc = false;
+      try {
+        var qs = new URLSearchParams(location.search);
+        var qLat = parseFloat(qs.get("lat"));
+        var qLng = parseFloat(qs.get("lng") || qs.get("lon"));
+        if (!isNaN(qLat) && !isNaN(qLng) && Math.abs(qLat) <= 90 && Math.abs(qLng) <= 180) {
+          state.lat = qLat; state.lon = qLng;
+          urlParamLoc = true;
+          var qName = qs.get("name");
+          state.name = qName ? qName.slice(0, 60) : "リンクで指定した地点";
+        }
+      } catch (e) {}
 
       var $ = function (id) { return document.getElementById(id); };
       function fmt(v, digits) {
@@ -661,6 +709,28 @@
           return r.json();
         });
       }
+      /* 2週間表示用：dailyのみ16日分を別途取得（既存の時間別取得には影響させない） */
+      function fetchDaily16(modelId) {
+        var url = "https://api.open-meteo.com/v1/forecast?latitude=" + state.lat.toFixed(4) + "&longitude=" + state.lon.toFixed(4) +
+          "&daily=" + DAILY + "&timezone=Asia%2FTokyo&forecast_days=16&models=" + modelId;
+        return fetch(url).then(function (r) {
+          if (!r.ok) throw new Error(modelId + " daily HTTP " + r.status);
+          return r.json();
+        });
+      }
+      function loadDaily16(seq) {
+        var jobs = MODELS.map(function (m) {
+          return fetchDaily16(m.id).then(
+            function (json) { return { id: m.id, json: json }; },
+            function () { return { id: m.id, json: null }; }
+          );
+        });
+        Promise.all(jobs).then(function (results) {
+          if (seq !== loadSeq) return;
+          results.forEach(function (r) { if (r.json) state.daily16[r.id] = r.json; });
+          renderTwoWeeks();
+        });
+      }
 
       function hourIndex(model, dateStr, hour) {
         var h = model && model.hourly; if (!h || !h.time) return -1;
@@ -709,7 +779,9 @@
           state.dateIdx = di >= 0 ? di : 0;
           var fa = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date());
           $("fetchedAt").textContent = fa;
+          state.daily16 = {};
           renderAll();
+          loadDaily16(seq);
         });
         loadJmaText();
       }
@@ -718,6 +790,7 @@
       function renderAll() {
         renderHero();
         renderDaily();
+        renderTwoWeeks();
         renderMinutely();
         renderDateTabs();
         renderCompare();
@@ -840,6 +913,79 @@
           wrap.appendChild(b);
         });
         if (!wrap.children.length) wrap.innerHTML = "<p class=\"small\">日別予報を取得できませんでした。</p>";
+        renderTwoWeeks();
+      }
+
+      /* 向こう2週間：全モデルの daily 平均（その日にデータのあるモデルだけ） */
+      function renderTwoWeeks() {
+        var wrap = $("wkList");
+        if (!wrap) return;
+        var src = state.daily16["best_match"] || state.daily16["jma_seamless"] || state.daily16["ecmwf_ifs025"] || state.daily16["gfs_seamless"] || state.daily16["icon_seamless"];
+        if (!src || !src.daily || !src.daily.time) {
+          wrap.innerHTML = "<p class=\"small\">2週間予報を読み込み中…</p>";
+          return;
+        }
+        var dates = src.daily.time.slice(0, 14);
+        var now = tokyoNow();
+        function avgOf(a) {
+          if (!a.length) return null;
+          var s = 0; a.forEach(function (v) { s += v; });
+          return s / a.length;
+        }
+        wrap.innerHTML = "";
+        var any = false;
+        dates.forEach(function (d, i) {
+          var his = [], los = [], pops = [], winds = [], codes = [], bestCode = null, n = 0;
+          MODELS.forEach(function (m) {
+            var md = state.daily16[m.id];
+            if (!md) return;
+            var hi = dailyAt(md, "temperature_2m_max", d);
+            var lo = dailyAt(md, "temperature_2m_min", d);
+            var pp = dailyAt(md, "precipitation_probability_max", d);
+            var ws = dailyAt(md, "wind_speed_10m_max", d);
+            var cd = dailyAt(md, "weather_code", d);
+            if (hi == null && lo == null && pp == null && ws == null && cd == null) return;
+            n++;
+            if (hi != null) his.push(hi);
+            if (lo != null) los.push(lo);
+            if (pp != null) pops.push(pp);
+            if (ws != null) winds.push(ws);
+            if (cd != null) { codes.push(cd); if (m.id === "best_match") bestCode = cd; }
+          });
+          if (!n) return;
+          any = true;
+          // 天気コードは最頻出（同数なら best_match 優先）
+          var code = bestCode;
+          if (codes.length) {
+            var counts = {}, mx = 0;
+            codes.forEach(function (c) { counts[c] = (counts[c] || 0) + 1; if (counts[c] > mx) mx = counts[c]; });
+            var tied = [];
+            codes.forEach(function (c) { if (counts[c] === mx && tied.indexOf(c) < 0) tied.push(c); });
+            code = (bestCode != null && tied.indexOf(bestCode) >= 0) ? bestCode : tied[0];
+          }
+          var dt = new Date(d + "T12:00:00+09:00");
+          var wd = "日月火水木金土"[dt.getDay()];
+          var tag = d === now.date ? "今日" : i === 1 ? "明日" : "";
+          var dayIdx = state.dates.indexOf(d);
+          var row = document.createElement("div");
+          row.className = "wkrow" + (dayIdx >= 0 ? " tap" : "") + (dayIdx >= 0 && dayIdx === state.dateIdx ? " on" : "");
+          row.innerHTML =
+            '<div><div class="wd1">' + parseInt(d.slice(5, 7), 10) + "/" + parseInt(d.slice(8, 10), 10) + "（" + wd + "）</div>" + (tag ? '<div class="wd2">' + tag + "</div>" : "") + "</div>" +
+            '<div class="wwx">' + wxIconHTML(code, true, 26) + '<div class="wl"><div class="wname">' + wxName(code) + '</div><div class="tiny">' + n + "モデル平均</div></div></div>" +
+            '<div class="wt"><span class="hi">' + fmt1(avgOf(his)) + '℃</span>／<span class="lo">' + fmt1(avgOf(los)) + "℃</span></div>" +
+            '<div class="wp">' + fmt(avgOf(pops)) + "%" + popBarHTML(avgOf(pops)) + "</div>" +
+            '<div class="ww mono">' + fmt1(avgOf(winds)) + "<small>m/s 最大風速</small></div>";
+          if (dayIdx >= 0) {
+            row.setAttribute("role", "button");
+            row.setAttribute("aria-label", d + " を表示");
+            row.addEventListener("click", function () {
+              state.dateIdx = dayIdx; renderHero(); renderDaily(); renderDateTabs(); renderCompare();
+              if (typeof layerMode !== "undefined" && layerMode === "wind") { syncWindHourUI(); fetchWindField(); }
+            });
+          }
+          wrap.appendChild(row);
+        });
+        if (!any) wrap.innerHTML = "<p class=\"small\">2週間予報を取得できませんでした。</p>";
       }
 
       function renderMinutely() {
@@ -1123,6 +1269,33 @@
       });
 
       /* お気に入り */
+      function favURL(f) {
+        var base = "";
+        try { base = location.href.split("#")[0].split("?")[0]; } catch (e) {}
+        return base + "?lat=" + Number(f.lat).toFixed(4) + "&lng=" + Number(f.lon).toFixed(4) + "&name=" + encodeURIComponent(f.name);
+      }
+      function fallbackCopyText(text) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (e) {}
+      }
+      function copyFavLink(f, btn) {
+        var url = favURL(f);
+        var old = btn.textContent;
+        function done() {
+          btn.textContent = "コピー済";
+          setTimeout(function () { btn.textContent = old; }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done, function () { fallbackCopyText(url); done(); });
+        } else { fallbackCopyText(url); done(); }
+      }
       function renderFavs() {
         var wrap = $("favList");
         wrap.innerHTML = "";
@@ -1132,12 +1305,16 @@
           var b = document.createElement("button");
           b.type = "button"; b.textContent = f.name;
           b.addEventListener("click", function () { setLocation(f.lat, f.lon, f.name, true); });
+          var link = document.createElement("button");
+          link.type = "button"; link.className = "del"; link.textContent = "リンク";
+          link.setAttribute("aria-label", f.name + " のリンクをコピー");
+          link.addEventListener("click", function () { copyFavLink(f, link); });
           var del = document.createElement("button");
           del.type = "button"; del.className = "del"; del.textContent = "×"; del.setAttribute("aria-label", f.name + " を削除");
           del.addEventListener("click", function () {
             state.favs.splice(i, 1); saveJSON("droneWxFavs", state.favs); renderFavs();
           });
-          chip.appendChild(b); chip.appendChild(del);
+          chip.appendChild(b); chip.appendChild(link); chip.appendChild(del);
           wrap.appendChild(chip);
         });
       }
@@ -1635,12 +1812,66 @@
       });
 
       /* ================= 起動 ================= */
-      $("locName").textContent = state.name;
-      $("locMeta").textContent = state.lat.toFixed(4) + ", " + state.lon.toFixed(4);
-      var mpn0 = $("mapPointName"); if (mpn0) mpn0.textContent = state.name;
+      function applyLocLabels() {
+        $("locName").textContent = state.name;
+        $("locMeta").textContent = state.lat.toFixed(4) + ", " + state.lon.toFixed(4);
+        var mp = $("mapPointName"); if (mp) mp.textContent = state.name;
+      }
+      function showGeoNote(msg) {
+        var el = $("geoNote");
+        if (!el) return;
+        if (msg) { el.textContent = msg; el.hidden = false; } else { el.hidden = true; }
+      }
+      applyLocLabels();
       renderFavs();
-      loadForecasts();
-      initMap();
+      /* 初期地点：URLパラメータが最優先。なければ現在地の取得を試み、
+         許可なし・失敗・8秒タイムアウト時は初期地点（TTF・豊田市足助地区）にフォールバックして小さく注記する */
+      (function startLocation() {
+        function startDefault(note) {
+          if (note) showGeoNote(note);
+          loadForecasts();
+          initMap();
+        }
+        if (urlParamLoc) { loadForecasts(); initMap(); return; }
+        if (!navigator.geolocation) {
+          startDefault("このブラウザでは現在地が使えないため、初期地点（TTF・豊田市足助地区）を表示しています。");
+          return;
+        }
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          startDefault("現在地を取得できなかったため、初期地点（TTF・豊田市足助地区）を表示しています。");
+        }, 8000);
+        try {
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              state.lat = pos.coords.latitude;
+              state.lon = pos.coords.longitude;
+              state.name = "現在地";
+              applyLocLabels();
+              loadForecasts();
+              initMap();
+            },
+            function () {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              startDefault("現在地の許可が得られなかったため、初期地点（TTF・豊田市足助地区）を表示しています。");
+            },
+            { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 }
+          );
+        } catch (e) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            startDefault("現在地を取得できなかったため、初期地点（TTF・豊田市足助地区）を表示しています。");
+          }
+        }
+      })();
     })();
     </script>
   </body>
