@@ -34,6 +34,7 @@
         --danger: #b91c1c;
         --danger-bg: #fbdede;
         --chip-bg: #e3eaf0;
+        --sel-bg: #e3eff7;
         --shadow: 0 1px 3px rgba(16, 34, 46, .08);
       }
       @media (prefers-color-scheme: dark) {
@@ -57,6 +58,7 @@
           --danger: #f87171;
           --danger-bg: #3d1414;
           --chip-bg: #22313c;
+          --sel-bg: #1e3444;
           --shadow: none;
         }
       }
@@ -173,8 +175,15 @@
       .popbar.lg { width: 100%; }
       .dailygrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
       @media (max-width: 560px) { .dailygrid { gap: 6px; } .hero-wxbox { min-width: 76px; } }
-      .daycard { border: 1px solid var(--line); border-radius: 10px; background: var(--surface2); padding: 10px 5px; text-align: center; cursor: pointer; font: inherit; color: var(--ink); width: 100%; min-width: 0; overflow-wrap: anywhere; }
-      .daycard.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--surface); }
+      .daycard { border: 1px solid var(--line); border-radius: 10px; background: var(--surface2); padding: 10px 5px; text-align: center; cursor: pointer; font: inherit; color: var(--ink); opacity: 1; width: 100%; min-width: 0; overflow-wrap: anywhere; }
+      /* 選択中は枠線（青）＋ごく薄いティントのみで表す。文字色は未選択と同一に保つ
+         （汎用 button.on の color: var(--bg) が勝つと文字が背景に沈むため、button.daycard.on で明示する） */
+      button.daycard.on, .daycard.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--sel-bg); color: var(--ink); opacity: 1; -webkit-text-fill-color: var(--ink); }
+      .daycard.on .dd, .daycard.on .dw, .daycard.on .temps { color: var(--ink); opacity: 1; -webkit-text-fill-color: var(--ink); }
+      .daycard.on .temps .hi { color: #dc2626; -webkit-text-fill-color: #dc2626; }
+      .daycard.on .temps .lo { color: #2563eb; -webkit-text-fill-color: #2563eb; }
+      @media (prefers-color-scheme: dark) { .daycard.on .temps .hi { color: #f87171; -webkit-text-fill-color: #f87171; } .daycard.on .temps .lo { color: #60a5fa; -webkit-text-fill-color: #60a5fa; } }
+      .daycard.on .dpop { color: var(--ink2); opacity: 1; -webkit-text-fill-color: var(--ink2); }
       .daycard .dd { font-size: 12px; font-weight: 900; }
       .daycard .dw { font-size: 13px; font-weight: 900; margin-top: 2px; }
       .daycard .temps { font-size: 13px; font-weight: 700; margin-top: 2px; }
