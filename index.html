@@ -184,27 +184,37 @@
 
       /* ---------- 向こう2週間（行リスト） ---------- */
       .wklist { margin-top: 4px; }
+      .wkrow, .wkhead {
+        display: grid;
+        grid-template-columns: 62px minmax(0, 1fr) auto minmax(44px, 76px) auto;
+        gap: 6px; align-items: center;
+      }
       .wkrow {
-        display: grid; grid-template-columns: 54px minmax(0, 1.15fr) minmax(0, .95fr) minmax(0, .9fr) 46px;
-        gap: 6px; align-items: center; padding: 7px 2px;
+        padding: 7px 2px;
         border-bottom: 1px solid var(--line); font-size: 13px;
       }
+      .wkhead {
+        padding: 2px 2px 6px; font-size: 11px; font-weight: 700; color: var(--ink2);
+        border-bottom: 1px solid var(--line);
+      }
+      .wkhead .r { text-align: right; }
       .wkrow:last-child { border-bottom: 0; }
       .wkrow.tap { cursor: pointer; border-radius: 6px; }
       .wkrow.tap:active { background: var(--surface2); }
       .wkrow.on { background: var(--surface2); box-shadow: inset 2px 0 0 var(--accent); }
-      .wkrow .wd1 { font-weight: 900; font-size: 13px; white-space: nowrap; }
-      .wkrow .wd2 { font-size: 11px; color: var(--accent); font-weight: 700; }
-      .wkrow .wwx { display: flex; align-items: center; gap: 6px; min-width: 0; }
+      .wkrow .wdate { min-width: 0; }
+      .wkrow .wd1 { font-weight: 900; font-size: 12.5px; white-space: nowrap; }
+      .wkrow .wd2 { font-size: 11px; color: var(--accent); font-weight: 700; white-space: nowrap; }
+      .wkrow .wwx { display: flex; align-items: center; gap: 5px; min-width: 0; }
       .wkrow .wwx .wl { min-width: 0; }
-      .wkrow .wwx .wname { font-weight: 700; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
-      .wkrow .wt { font-weight: 700; white-space: nowrap; font-size: 12.5px; }
+      .wkrow .wwx .wname { font-weight: 700; font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .wkrow .wt { font-weight: 700; white-space: nowrap; font-size: 12px; }
       .wkrow .wt .hi { color: #dc2626; } .wkrow .wt .lo { color: #2563eb; }
       @media (prefers-color-scheme: dark) { .wkrow .wt .hi { color: #f87171; } .wkrow .wt .lo { color: #60a5fa; } }
-      .wkrow .wp { font-weight: 700; min-width: 0; }
+      .wkrow .wp { font-weight: 700; min-width: 0; white-space: nowrap; }
       .wkrow .wp .popbar { display: block; width: 100%; margin-top: 3px; }
-      .wkrow .ww { font-weight: 700; text-align: right; white-space: nowrap; }
-      .wkrow .ww small { font-size: 10px; color: var(--ink2); font-weight: 500; display: block; }
+      .wkrow .ww { font-weight: 700; text-align: right; white-space: nowrap; font-size: 13px; }
+      .wkrow .ww small { font-size: 10px; color: var(--ink2); font-weight: 500; }
       .mincell .wx-top { display: flex; justify-content: center; margin-bottom: 2px; }
       .mincell .rainbar-mini { height: 5px; border-radius: 999px; background: var(--chip-bg); overflow: hidden; margin-top: 5px; }
       .mincell .rainbar-mini i { display: block; height: 100%; background: #2563eb; }
@@ -330,7 +340,7 @@
           <div class="locname" id="locName">TTF（豊田市足助地区）</div>
         </div>
         <div class="btnrow">
-          <button type="button" class="primary" id="btnGeo">現在地を使う</button>
+          <button type="button" id="btnGeo">現在地を使う</button>
           <button type="button" class="primary" id="btnTTF">TTF</button>
           <button type="button" id="btnFav">☆ お気に入りに保存</button>
           <button type="button" id="btnReload">予報を更新</button>
@@ -425,6 +435,13 @@
         </div>
       </div>
 
+      <!-- ======== この先2時間（15分刻み） ======== -->
+      <section class="card" aria-label="この先2時間の詳細">
+        <h2 class="sec">この先2時間 <span class="sub">15分刻み・統合モデル（best_match）</span></h2>
+        <div class="minwrap"><div class="minrow" id="minRow"></div></div>
+        <p class="tiny" style="margin:6px 0 0">各コマ：天気アイコン／風速（大きく表示・矢印は風の吹く先）／突風／降水量（下の青バー＝降水量の目安）。色は下の設定の閾値で判定しています。</p>
+      </section>
+
       <!-- ======== 向こう3日 ======== -->
       <section class="card" aria-label="向こう3日の予報">
         <h2 class="sec">向こう3日 <span class="sub">統合モデル・タップでその日に切替</span></h2>
@@ -439,12 +456,6 @@
         <p class="tiny" style="margin:6px 0 0">各値は、その日にデータのあるモデル（統合／JMA／ECMWF／GFS／ICON）の平均です。天気は最も多い予報を採用。8日目以降は精度が落ちるため目安としてご覧ください。先頭3日はタップで上の表示に切り替わります。</p>
       </section>
 
-      <!-- ======== この先2時間（15分刻み） ======== -->
-      <section class="card" aria-label="この先2時間の詳細">
-        <h2 class="sec">この先2時間 <span class="sub">15分刻み・統合モデル（best_match）</span></h2>
-        <div class="minwrap"><div class="minrow" id="minRow"></div></div>
-        <p class="tiny" style="margin:6px 0 0">各コマ：天気アイコン／風速（大きく表示・矢印は風の吹く先）／突風／降水量（下の青バー＝降水量の目安）。色は下の設定の閾値で判定しています。</p>
-      </section>
 
       <!-- ======== モデル比較 ======== -->
       <section class="card" aria-label="モデル別予報の比較">
@@ -593,6 +604,7 @@
       ];
       var state = {
         lat: 35.162593, lon: 137.434588, name: "TTF（豊田市足助地区）",
+        locMode: "ttf",      // "geo"=現在地 / "ttf"=TTF / "other"=それ以外（ボタン色の判定用）
         data: {},            // modelId -> api response
         daily16: {},         // modelId -> daily16日分レスポンス（2週間表示用）
         dates: [],           // ["2026-11-29", ...]
@@ -610,6 +622,7 @@
         if (!isNaN(qLat) && !isNaN(qLng) && Math.abs(qLat) <= 90 && Math.abs(qLng) <= 180) {
           state.lat = qLat; state.lon = qLng;
           urlParamLoc = true;
+          state.locMode = (qLat === 35.162593 && qLng === 137.434588) ? "ttf" : "other";
           var qName = qs.get("name");
           state.name = qName ? qName.slice(0, 60) : "リンクで指定した地点";
         }
@@ -722,10 +735,11 @@
           return r.json();
         });
       }
-      /* 2週間表示用：dailyのみ16日分を別途取得（既存の時間別取得には影響させない） */
+      /* 2週間表示用：dailyのみ16日分を別途取得（既存の時間別取得には影響させない）
+         ※ wind_speed_unit=ms を必ず付ける（付けないとAPI既定の km/h で返り、値が約3.6倍になる） */
       function fetchDaily16(modelId) {
         var url = "https://api.open-meteo.com/v1/forecast?latitude=" + state.lat.toFixed(4) + "&longitude=" + state.lon.toFixed(4) +
-          "&daily=" + DAILY + "&timezone=Asia%2FTokyo&forecast_days=16&models=" + modelId;
+          "&daily=" + DAILY + "&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=16&models=" + modelId;
         return fetch(url).then(function (r) {
           if (!r.ok) throw new Error(modelId + " daily HTTP " + r.status);
           return r.json();
@@ -946,6 +960,10 @@
           return s / a.length;
         }
         wrap.innerHTML = "";
+        var head = document.createElement("div");
+        head.className = "wkhead";
+        head.innerHTML = "<div>日付</div><div>天気</div><div>最高／最低</div><div>降水確率</div><div class=\"r\">最大風速</div>";
+        wrap.appendChild(head);
         var any = false;
         dates.forEach(function (d, i) {
           var his = [], los = [], pops = [], winds = [], codes = [], bestCode = null, n = 0;
@@ -983,11 +1001,11 @@
           var row = document.createElement("div");
           row.className = "wkrow" + (dayIdx >= 0 ? " tap" : "") + (dayIdx >= 0 && dayIdx === state.dateIdx ? " on" : "");
           row.innerHTML =
-            '<div><div class="wd1">' + parseInt(d.slice(5, 7), 10) + "/" + parseInt(d.slice(8, 10), 10) + "（" + wd + "）</div>" + (tag ? '<div class="wd2">' + tag + "</div>" : "") + "</div>" +
+            '<div class="wdate"><div class="wd1">' + parseInt(d.slice(5, 7), 10) + "/" + parseInt(d.slice(8, 10), 10) + "（" + wd + "）</div>" + (tag ? '<div class="wd2">' + tag + "</div>" : "") + "</div>" +
             '<div class="wwx">' + wxIconHTML(code, true, 26) + '<div class="wl"><div class="wname">' + wxName(code) + '</div><div class="tiny">' + n + "モデル平均</div></div></div>" +
             '<div class="wt"><span class="hi">' + fmt1(avgOf(his)) + '℃</span>／<span class="lo">' + fmt1(avgOf(los)) + "℃</span></div>" +
             '<div class="wp">' + fmt(avgOf(pops)) + "%" + popBarHTML(avgOf(pops)) + "</div>" +
-            '<div class="ww mono">' + fmt1(avgOf(winds)) + "<small>m/s 最大風速</small></div>";
+            '<div class="ww mono">' + fmt1(avgOf(winds)) + " <small>m/s</small></div>";
           if (dayIdx >= 0) {
             row.setAttribute("role", "button");
             row.setAttribute("aria-label", d + " を表示");
@@ -1209,9 +1227,18 @@
       }
 
       /* ================= 地点変更 ================= */
-      function setLocation(lat, lon, name, moveMap) {
+      var TTF_LAT = 35.162593, TTF_LON = 137.434588;
+      function isTTF(lat, lon) { return Math.abs(lat - TTF_LAT) < 1e-6 && Math.abs(lon - TTF_LON) < 1e-6; }
+      /* 「現在地を使う」「TTF」ボタン：選択中の地点に対応する方だけを青（primary）にする */
+      function updateLocBtns() {
+        $("btnGeo").classList.toggle("primary", state.locMode === "geo");
+        $("btnTTF").classList.toggle("primary", state.locMode === "ttf");
+      }
+      function setLocation(lat, lon, name, moveMap, mode) {
         state.lat = lat; state.lon = lon;
         if (name) state.name = name;
+        state.locMode = mode || (isTTF(lat, lon) ? "ttf" : "other");
+        updateLocBtns();
         $("locName").textContent = state.name;
         $("locMeta").textContent = lat.toFixed(4) + ", " + lon.toFixed(4);
         var mpn = $("mapPointName"); if (mpn) mpn.textContent = state.name;
@@ -1227,7 +1254,7 @@
         if (!navigator.geolocation) { showError("このブラウザでは現在地が使えません。検索か地図で地点を指定してください。"); return; }
         showError("");
         navigator.geolocation.getCurrentPosition(
-          function (pos) { setLocation(pos.coords.latitude, pos.coords.longitude, "現在地", true); },
+          function (pos) { setLocation(pos.coords.latitude, pos.coords.longitude, "現在地", true, "geo"); },
           function () { showError("現在地を取得できませんでした。位置情報の許可を確認するか、検索・地図で指定してください。"); },
           { enableHighAccuracy: true, timeout: 12000 }
         );
@@ -1235,7 +1262,7 @@
       /* TTF（フォールバックと同じ地点へ即切替） */
       $("btnTTF").addEventListener("click", function () {
         showError("");
-        setLocation(35.162593, 137.434588, "TTF（豊田市足助地区）", true);
+        setLocation(35.162593, 137.434588, "TTF（豊田市足助地区）", true, "ttf");
       });
       $("btnReload").addEventListener("click", function () {
         loadForecasts(); loadRadarTimes();
@@ -1287,10 +1314,10 @@
       });
 
       /* お気に入り */
+      /* リンクの宛先は公開版アプリの正規URL（このページ自身のアドレスは使わない） */
+      var APP_PUBLIC_URL = "https://as-raikoh.github.io/drone-weather/";
       function favURL(f) {
-        var base = "";
-        try { base = location.href.split("#")[0].split("?")[0]; } catch (e) {}
-        return base + "?lat=" + Number(f.lat).toFixed(4) + "&lng=" + Number(f.lon).toFixed(4) + "&name=" + encodeURIComponent(f.name);
+        return APP_PUBLIC_URL + "?lat=" + Number(f.lat).toFixed(4) + "&lng=" + Number(f.lon).toFixed(4) + "&name=" + encodeURIComponent(f.name);
       }
       function fallbackCopyText(text) {
         try {
@@ -1911,12 +1938,15 @@
         if (msg) { el.textContent = msg; el.hidden = false; } else { el.hidden = true; }
       }
       applyLocLabels();
+      updateLocBtns();
       renderFavs();
       /* 初期地点：URLパラメータが最優先。なければ現在地の取得を試み、
          許可なし・失敗・8秒タイムアウト時は初期地点（TTF・豊田市足助地区）にフォールバックして小さく注記する */
       (function startLocation() {
         function startDefault(note) {
           if (note) showGeoNote(note);
+          state.locMode = "ttf";
+          updateLocBtns();
           loadForecasts();
           initMap();
         }
@@ -1940,7 +1970,9 @@
               state.lat = pos.coords.latitude;
               state.lon = pos.coords.longitude;
               state.name = "現在地";
+              state.locMode = "geo";
               applyLocLabels();
+              updateLocBtns();
               loadForecasts();
               initMap();
             },
