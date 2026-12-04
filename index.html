@@ -320,10 +320,10 @@
         </div>
         <div class="basemaps" id="baseMapRow" aria-label="ベースマップの切替">
           <span class="small">ベースマップ：</span>
-          <button type="button" data-base="osm" class="on">標準</button>
+          <button type="button" data-base="osm">標準</button>
           <button type="button" data-base="esri">航空写真</button>
           <button type="button" data-base="gsi">地理院地図</button>
-          <button type="button" data-base="gsiphoto">地理院・航空写真</button>
+          <button type="button" data-base="gsiphoto" class="on">地理院・航空写真</button>
         </div>
         <div class="mapwrap">
           <div id="map"></div>
@@ -1201,7 +1201,7 @@
             maxZoom: 18, attribution: "出典：国土地理院（地理院タイル）"
           })
         };
-        var curBase = baseLayers.osm.addTo(map);
+        var curBase = baseLayers.gsiphoto.addTo(map);
         if (curBase.bringToBack) curBase.bringToBack();
         Array.prototype.forEach.call(document.querySelectorAll("#baseMapRow button"), function (b) {
           b.addEventListener("click", function () {
