@@ -127,7 +127,6 @@
         flex: 0 0 32px; line-height: 0;
       }
       .favchip .iconbtn svg { display: block; }
-      .favchip .iconbtn.copied { color: var(--ok); }
       .favchip.editing { width: 100%; border-radius: 10px; padding: 6px; }
       .favchip.editing input, .favadd input {
         flex: 1; min-width: 120px; font: inherit; font-size: 16px;
@@ -138,6 +137,21 @@
       .favchip.editing button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
       .favadd { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
       .favadd[hidden] { display: none; }
+
+      /* ---------- トースト（コピー完了などの一時的通知） ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        transform: translate(-50%, 10px);
+        background: var(--hero-bg); color: var(--hero-ink);
+        font-size: 13.5px; font-weight: 700; line-height: 1.4;
+        padding: 10px 20px; border-radius: 999px;
+        box-shadow: 0 4px 18px rgba(10, 25, 35, .35);
+        opacity: 0; pointer-events: none; z-index: 3000;
+        transition: opacity .28s ease, transform .28s ease;
+        max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 
       /* ---------- hero (wind first) ---------- */
       .hero {
@@ -596,6 +610,8 @@
         <p style="margin:6px 0 0">このページの判定は目安です。実際の飛行可否は、現地の実測風・主催者/運航責任者の判断・運航マニュアルを優先してください。</p>
       </footer>
     </main>
+
+    <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
@@ -1467,23 +1483,32 @@
           ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
           document.body.appendChild(ta);
           ta.select();
-          document.execCommand("copy");
+          var ok = document.execCommand("copy");
           document.body.removeChild(ta);
-        } catch (e) {}
+          return !!ok;
+        } catch (e) { return false; }
       }
-      function copyFavLink(f, btn) {
+      /* トースト：ふわっと表示して約2秒でフェードアウト。再表示時はタイマーを張り直す */
+      var toastTimer = null;
+      function showToast(msg) {
+        var t = $("copyToast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove("show");
+        void t.offsetWidth; /* トランジションを再起動させる */
+        t.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2000);
+      }
+      function copyFavLink(f) {
         var url = favURL(f);
-        var oldHTML = btn.innerHTML;
-        var oldTitle = btn.title;
-        function done() {
-          btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-          btn.title = "コピー済み";
-          btn.classList.add("copied");
-          setTimeout(function () { btn.innerHTML = oldHTML; btn.title = oldTitle; btn.classList.remove("copied"); }, 1600);
-        }
+        function ok() { showToast("リンクがコピーされました"); }
+        function ng() { showToast("コピーできませんでした"); }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(done, function () { fallbackCopyText(url); done(); });
-        } else { fallbackCopyText(url); done(); }
+          navigator.clipboard.writeText(url).then(ok, function () {
+            if (fallbackCopyText(url)) ok(); else ng();
+          });
+        } else if (fallbackCopyText(url)) { ok(); } else { ng(); }
       }
       /* お気に入りの名前をその場で編集する（座標は変更不可） */
       function startRenameFav(i, chip) {
@@ -1532,9 +1557,9 @@
           ren.addEventListener("click", function () { startRenameFav(i, chip); });
           var link = document.createElement("button");
           link.type = "button"; link.className = "del iconbtn"; link.title = "リンクをコピー";
-          link.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+          link.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
           link.setAttribute("aria-label", "リンクをコピー（" + f.name + "）");
-          link.addEventListener("click", function () { copyFavLink(f, link); });
+          link.addEventListener("click", function () { copyFavLink(f); });
           var del = document.createElement("button");
           del.type = "button"; del.className = "del"; del.textContent = "×"; del.setAttribute("aria-label", f.name + " を削除");
           del.addEventListener("click", function () {
