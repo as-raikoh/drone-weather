@@ -121,6 +121,13 @@
       .favchip button { border: 0; background: transparent; min-height: 2rem; padding: 2px 8px; border-radius: 999px; }
       .favchip .del { color: var(--ink3); font-weight: 500; }
       .favchip .ren { color: var(--ink2); font-weight: 700; }
+      .favchip .iconbtn {
+        width: 32px; height: 32px; min-width: 32px; min-height: 32px;
+        padding: 0; display: inline-flex; align-items: center; justify-content: center;
+        flex: 0 0 32px; line-height: 0;
+      }
+      .favchip .iconbtn svg { display: block; }
+      .favchip .iconbtn.copied { color: var(--ok); }
       .favchip.editing { width: 100%; border-radius: 10px; padding: 6px; }
       .favchip.editing input, .favadd input {
         flex: 1; min-width: 120px; font: inherit; font-size: 16px;
@@ -369,7 +376,7 @@
         <div class="results" id="searchResults" hidden></div>
         <div class="favadd" id="favAddBox" hidden></div>
         <div class="favs" id="favList" aria-label="お気に入り地点"></div>
-        <p class="tiny" style="margin:0">お気に入りはこの端末のブラウザ内に保存されます。履歴・サイトデータを消去すると消えるため、大事な地点は「リンク」をコピーしてメモ等に残してください。名前は各項目の「名前変更」から後から直せます（「リンク」は変更後の名前で作られます）。</p>
+        <p class="tiny" style="margin:0">お気に入りはこの端末のブラウザ内に保存されます。履歴・サイトデータを消去すると消えるため、大事な地点はリンクアイコンでリンクをコピーしてメモ等に残してください。名前は鉛筆アイコンから後から直せます（リンクは変更後の名前で作られます）。</p>
         <p class="tiny" id="geoNote" style="margin:0" hidden></p>
         <p class="small" style="margin:0">すぐ下の地図をタップ、またはピンをドラッグしても地点を変えられます（予報はすべてその地点で表示されます）。</p>
       </section>
@@ -1466,10 +1473,13 @@
       }
       function copyFavLink(f, btn) {
         var url = favURL(f);
-        var old = btn.textContent;
+        var oldHTML = btn.innerHTML;
+        var oldTitle = btn.title;
         function done() {
-          btn.textContent = "コピー済";
-          setTimeout(function () { btn.textContent = old; }, 1600);
+          btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+          btn.title = "コピー済み";
+          btn.classList.add("copied");
+          setTimeout(function () { btn.innerHTML = oldHTML; btn.title = oldTitle; btn.classList.remove("copied"); }, 1600);
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).then(done, function () { fallbackCopyText(url); done(); });
@@ -1516,12 +1526,14 @@
           b.type = "button"; b.textContent = f.name;
           b.addEventListener("click", function () { setLocation(f.lat, f.lon, f.name, true); });
           var ren = document.createElement("button");
-          ren.type = "button"; ren.className = "ren"; ren.textContent = "名前変更";
-          ren.setAttribute("aria-label", f.name + " の名前を変更");
+          ren.type = "button"; ren.className = "ren iconbtn"; ren.title = "名前変更";
+          ren.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
+          ren.setAttribute("aria-label", "名前変更（" + f.name + "）");
           ren.addEventListener("click", function () { startRenameFav(i, chip); });
           var link = document.createElement("button");
-          link.type = "button"; link.className = "del"; link.textContent = "リンク";
-          link.setAttribute("aria-label", f.name + " のリンクをコピー");
+          link.type = "button"; link.className = "del iconbtn"; link.title = "リンクをコピー";
+          link.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+          link.setAttribute("aria-label", "リンクをコピー（" + f.name + "）");
           link.addEventListener("click", function () { copyFavLink(f, link); });
           var del = document.createElement("button");
           del.type = "button"; del.className = "del"; del.textContent = "×"; del.setAttribute("aria-label", f.name + " を削除");
