@@ -246,6 +246,15 @@
       .mincell.lv-ok { border-top: 4px solid var(--ok); }
       .mincell.lv-warn { border-top: 4px solid var(--warn); }
       .mincell.lv-danger { border-top: 4px solid var(--danger); }
+      .minnote {
+        margin-top: 10px; background: var(--surface2); border: 1px solid var(--line);
+        border-radius: 8px; padding: 10px 12px; font-size: 13.5px; line-height: 1.65;
+      }
+      .minnote-h { font-weight: 900; font-size: 13px; margin-bottom: 2px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+      .minnote-h .sub { font-size: 11px; font-weight: 500; color: var(--ink2); }
+      .minnote p { margin: 0; }
+      .minnote-list { margin: 2px 0 0; padding-left: 18px; }
+      .minnote-list li { margin: 2px 0; }
 
       /* ---------- comparison table ---------- */
       .cmp { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -439,6 +448,10 @@
       <section class="card" aria-label="この先2時間の詳細">
         <h2 class="sec">この先2時間 <span class="sub">15分刻み・統合モデル（best_match）</span></h2>
         <div class="minwrap"><div class="minrow" id="minRow"></div></div>
+        <div class="minnote" id="minNote" hidden>
+          <div class="minnote-h">備考<span class="sub">コマの並びだけでは分からない、この先2時間の変化の見通し</span></div>
+          <div id="minNoteBody"></div>
+        </div>
         <p class="tiny" style="margin:6px 0 0">各コマ：天気アイコン／風速（大きく表示・矢印は風の吹く先）／突風／降水量（下の青バー＝降水量の目安）。色は下の設定の閾値で判定しています。</p>
       </section>
 
@@ -725,7 +738,7 @@
       /* ================= 予報取得 ================= */
       var HOURLY = "temperature_2m,precipitation_probability,precipitation,weather_code,is_day,wind_speed_10m,wind_gusts_10m,wind_direction_10m,wind_speed_80m,wind_direction_80m,visibility,cloud_cover";
       var DAILY = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max";
-      var MINUTELY = "temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m";
+      var MINUTELY = "temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m";
       function fetchModel(modelId) {
         var url = "https://api.open-meteo.com/v1/forecast?latitude=" + state.lat.toFixed(4) + "&longitude=" + state.lon.toFixed(4) +
           "&hourly=" + HOURLY + "&daily=" + DAILY + "&minutely_15=" + MINUTELY +
@@ -1025,6 +1038,7 @@
         var best = state.data["best_match"];
         if (!best || !best.minutely_15 || !best.minutely_15.time) {
           row.innerHTML = "<p class=\"small\">15分刻みデータを取得できませんでした。</p>";
+          var nb0 = $("minNote"); if (nb0) nb0.hidden = true;
           return;
         }
         var now = tokyoNow();
@@ -1037,6 +1051,7 @@
           for (var i = 0; i < times.length; i++) { if (times[i] <= nowKey) start = i; }
         }
         var m15 = best.minutely_15;
+        var cellsData = [];
         for (var k = start; k < Math.min(start + 9, times.length); k++) {
           var w = m15.wind_speed_10m ? m15.wind_speed_10m[k] : null;
           var g = m15.wind_gusts_10m ? m15.wind_gusts_10m[k] : null;
@@ -1045,14 +1060,17 @@
           var mCode = m15.weather_code ? m15.weather_code[k] : null;
           var mDay = m15.is_day ? (m15.is_day[k] === 1) : null;
           var mDir = m15.wind_direction_10m ? m15.wind_direction_10m[k] : null;
+          var hh = parseInt(times[k].slice(11, 13), 10);
+          var hIdx = hourIndex(best, times[k].slice(0, 10), hh);
+          var mPop = m15.precipitation_probability ? m15.precipitation_probability[k] : null;
+          if (mPop == null) mPop = valAt(best, "precipitation_probability", hIdx);
           if (mCode == null) {
-            var hh = parseInt(times[k].slice(11, 13), 10);
-            var hIdx = hourIndex(best, times[k].slice(0, 10), hh);
             mCode = valAt(best, "weather_code", hIdx);
             if (mDay == null) mDay = isDayAt(best, hIdx, hh);
             if (mDir == null) mDir = valAt(best, "wind_direction_10m", hIdx);
           }
           if (mDay == null) mDay = true;
+          cellsData.push({ time: times[k].slice(11, 16), p: p, pop: mPop, code: mCode, w: w, g: g });
           var rainPct = p == null ? 0 : Math.max(0, Math.min(100, p / 5 * 100));
           var cell = document.createElement("div");
           cell.className = "mincell lv-" + LV_CLASS[lv];
@@ -1066,6 +1084,114 @@
           row.appendChild(cell);
         }
         if (!row.children.length) row.innerHTML = "<p class=\"small\">表示できる時間帯がありません。</p>";
+        renderMinNote(cellsData);
+      }
+
+      /* 備考：15分コマの並びだけでは分からない「途中で変わりそうなこと」を文章化する */
+      function buildMinNotes(cells) {
+        var notes = [];
+        if (!cells || cells.length < 2) return notes;
+        var first = cells[0];
+        function raining(c) { return c.p != null && c.p > 0; }
+
+        // 雨の降り始め（最初のコマは降っておらず、途中で降り出す）
+        var firstRain = -1;
+        for (var i = 1; i < cells.length; i++) { if (raining(cells[i])) { firstRain = i; break; } }
+        if (!raining(first) && firstRain > 0) {
+          notes.push(cells[firstRain].time + "頃から雨が降り出す見込みです。");
+        } else if (firstRain < 0 && first.pop != null) {
+          // 雨量はまだ無いが降水確率が大きく上がる
+          for (var j = 1; j < cells.length; j++) {
+            if (cells[j].pop != null && cells[j].pop - first.pop >= 30) {
+              notes.push(cells[j].time + "頃から降水確率が" + Math.round(cells[j].pop) + "%まで上がり、雨が降る可能性があります。");
+              break;
+            }
+          }
+        }
+        // 雨の止み（降っていた雨が途中で止む）
+        var lastRain = -1;
+        for (var i2 = 0; i2 < cells.length; i2++) { if (raining(cells[i2])) lastRain = i2; }
+        var rainStopNoted = false;
+        if (lastRain >= 0 && lastRain < cells.length - 1) {
+          notes.push(cells[lastRain + 1].time + "頃には雨が止む見込みです。");
+          rainStopNoted = true;
+        }
+
+        // 天気カテゴリの変化（快晴→曇り、曇り→雨 など）
+        var cat0 = wxCat(first.code);
+        var rainNoted = notes.length > 0;
+        var cat0Rain = (cat0 === "rain" || cat0 === "shower" || cat0 === "drizzle" || cat0 === "thunder" || cat0 === "thunderhail");
+        for (var i3 = 1; i3 < cells.length; i3++) {
+          if (cells[i3].code == null) continue;
+          var catI = wxCat(cells[i3].code);
+          if (catI === cat0 || catI === "unknown") continue;
+          var isRainCat = (catI === "rain" || catI === "shower" || catI === "drizzle" || catI === "thunder" || catI === "thunderhail");
+          var covered = (isRainCat && rainNoted) || (cat0Rain && catI === "cloudy" && rainStopNoted); // 雨の変化は上の雨ノートと重複する場合は省略
+          if (!covered) {
+            var phrase;
+            if (isRainCat) phrase = "天気は" + wxName(cells[i3].code) + "に変わる見込みです。";
+            else if (catI === "cloudy" && (cat0 === "clear" || cat0 === "mostlyclear" || cat0 === "partly")) phrase = "雲が増えて" + wxName(cells[i3].code) + "に変わる見込みです。";
+            else if (catI === "partly" && (cat0 === "clear" || cat0 === "mostlyclear")) phrase = "雲が少し増える見込みです。";
+            else if ((catI === "clear" || catI === "mostlyclear" || catI === "partly") && (cat0 === "cloudy" || cat0 === "rain" || cat0 === "shower" || cat0 === "drizzle")) phrase = "晴れ間が広がる見込みです。";
+            else if (catI === "snow" || catI === "sshower") phrase = "雪に変わる見込みです。";
+            else if (catI === "fog") phrase = "霧が出てくる見込みです。";
+            else phrase = "天気は" + wxName(cells[i3].code) + "に変わる見込みです。";
+            notes.push(cells[i3].time + "頃から" + phrase);
+          }
+          break;
+        }
+
+        // 風の強まり／弱まり（設定の注意・危険ラインを跨ぐ変化を優先）
+        var lv0 = levelOf(first.w, first.g);
+        var crossIdx = -1, crossLv = lv0;
+        for (var i4 = 1; i4 < cells.length; i4++) {
+          var lvI = levelOf(cells[i4].w, cells[i4].g);
+          if (lvI > lv0) { crossIdx = i4; crossLv = lvI; break; }
+        }
+        if (crossIdx >= 0) {
+          notes.push(cells[crossIdx].time + "頃から風が強まり、" + (crossLv === 2 ? "危険" : "注意") + "ラインを超える見込みです（風速 " + fmt1(cells[crossIdx].w) + " m/s・突風 " + fmt1(cells[crossIdx].g) + " m/s）。");
+        } else {
+          var maxG = null, maxGi = -1;
+          cells.forEach(function (c, ix) { if (c.g != null && (maxG == null || c.g > maxG)) { maxG = c.g; maxGi = ix; } });
+          if (maxG != null && first.g != null && maxGi > 0 && maxG - first.g >= 2) {
+            notes.push("突風は" + cells[maxGi].time + "頃に最大で約" + fmt1(maxG) + " m/sまで強まる見込みです。");
+          } else if (lv0 > 0) {
+            for (var i5 = 1; i5 < cells.length; i5++) {
+              if (levelOf(cells[i5].w, cells[i5].g) < lv0) {
+                notes.push(cells[i5].time + "頃から風は弱まる見込みです。");
+                break;
+              }
+            }
+          }
+        }
+        return notes.slice(0, 3);
+      }
+
+      function renderMinNote(cells) {
+        var box = $("minNote"), body = $("minNoteBody");
+        if (!box || !body) return;
+        if (!cells || cells.length < 2) { box.hidden = true; return; }
+        var notes = buildMinNotes(cells);
+        body.innerHTML = "";
+        if (!notes.length) {
+          var p = document.createElement("p");
+          p.textContent = "この先2時間、天気・風とも大きな変化はなさそうです。";
+          body.appendChild(p);
+        } else if (notes.length === 1) {
+          var p1 = document.createElement("p");
+          p1.textContent = notes[0];
+          body.appendChild(p1);
+        } else {
+          var ul = document.createElement("ul");
+          ul.className = "minnote-list";
+          notes.forEach(function (n) {
+            var li = document.createElement("li");
+            li.textContent = n;
+            ul.appendChild(li);
+          });
+          body.appendChild(ul);
+        }
+        box.hidden = false;
       }
 
       function renderDateTabs() {
