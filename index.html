@@ -201,7 +201,6 @@
       .wkrow:last-child { border-bottom: 0; }
       .wkrow.tap { cursor: pointer; border-radius: 6px; }
       .wkrow.tap:active { background: var(--surface2); }
-      .wkrow.on { background: var(--surface2); box-shadow: inset 2px 0 0 var(--accent); }
       .wkrow .wdate { min-width: 0; }
       .wkrow .wd1 { font-weight: 900; font-size: 12.5px; white-space: nowrap; }
       .wkrow .wd2 { font-size: 11px; color: var(--accent); font-weight: 700; white-space: nowrap; }
@@ -1012,7 +1011,7 @@
           var tag = d === now.date ? "今日" : i === 1 ? "明日" : "";
           var dayIdx = state.dates.indexOf(d);
           var row = document.createElement("div");
-          row.className = "wkrow" + (dayIdx >= 0 ? " tap" : "") + (dayIdx >= 0 && dayIdx === state.dateIdx ? " on" : "");
+          row.className = "wkrow" + (dayIdx >= 0 ? " tap" : "");
           row.innerHTML =
             '<div class="wdate"><div class="wd1">' + parseInt(d.slice(5, 7), 10) + "/" + parseInt(d.slice(8, 10), 10) + "（" + wd + "）</div>" + (tag ? '<div class="wd2">' + tag + "</div>" : "") + "</div>" +
             '<div class="wwx">' + wxIconHTML(code, true, 26) + '<div class="wl"><div class="wname">' + wxName(code) + '</div><div class="tiny">' + n + "モデル平均</div></div></div>" +
