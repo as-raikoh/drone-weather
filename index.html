@@ -118,6 +118,17 @@
       }
       .favchip button { border: 0; background: transparent; min-height: 2rem; padding: 2px 8px; border-radius: 999px; }
       .favchip .del { color: var(--ink3); font-weight: 500; }
+      .favchip .ren { color: var(--ink2); font-weight: 700; }
+      .favchip.editing { width: 100%; border-radius: 10px; padding: 6px; }
+      .favchip.editing input, .favadd input {
+        flex: 1; min-width: 120px; font: inherit; font-size: 16px;
+        border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
+        background: var(--surface); color: var(--ink);
+      }
+      .favchip.editing button { border: 1px solid var(--line); background: var(--surface2); color: var(--ink); border-radius: 8px; }
+      .favchip.editing button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .favadd { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      .favadd[hidden] { display: none; }
 
       /* ---------- hero (wind first) ---------- */
       .hero {
@@ -329,8 +340,9 @@
           <button type="submit" class="primary">検索</button>
         </form>
         <div class="results" id="searchResults" hidden></div>
+        <div class="favadd" id="favAddBox" hidden></div>
         <div class="favs" id="favList" aria-label="お気に入り地点"></div>
-        <p class="tiny" style="margin:0">お気に入りはこの端末のブラウザ内に保存されます。履歴・サイトデータを消去すると消えるため、大事な地点は「リンク」をコピーしてメモ等に残してください。</p>
+        <p class="tiny" style="margin:0">お気に入りはこの端末のブラウザ内に保存されます。履歴・サイトデータを消去すると消えるため、大事な地点は「リンク」をコピーしてメモ等に残してください。名前は各項目の「名前変更」から後から直せます（「リンク」は変更後の名前で作られます）。</p>
         <p class="tiny" id="geoNote" style="margin:0" hidden></p>
         <p class="small" style="margin:0">すぐ下の地図をタップ、またはピンをドラッグしても地点を変えられます（予報はすべてその地点で表示されます）。</p>
       </section>
@@ -1302,6 +1314,37 @@
           navigator.clipboard.writeText(url).then(done, function () { fallbackCopyText(url); done(); });
         } else { fallbackCopyText(url); done(); }
       }
+      /* お気に入りの名前をその場で編集する（座標は変更不可） */
+      function startRenameFav(i, chip) {
+        var f = state.favs[i];
+        if (!f) return;
+        chip.classList.add("editing");
+        chip.innerHTML = "";
+        var input = document.createElement("input");
+        input.type = "text"; input.value = f.name; input.maxLength = 40;
+        input.setAttribute("aria-label", "お気に入りの名前");
+        var save = document.createElement("button");
+        save.type = "button"; save.className = "primary"; save.textContent = "保存";
+        var cancel = document.createElement("button");
+        cancel.type = "button"; cancel.textContent = "キャンセル";
+        function commit() {
+          var v = input.value.trim();
+          if (v) {
+            state.favs[i].name = v.slice(0, 40);
+            saveJSON("droneWxFavs", state.favs);
+          }
+          renderFavs();
+        }
+        save.addEventListener("click", commit);
+        cancel.addEventListener("click", function () { renderFavs(); });
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); commit(); }
+          else if (e.key === "Escape") { renderFavs(); }
+        });
+        chip.appendChild(input); chip.appendChild(save); chip.appendChild(cancel);
+        input.focus();
+        try { input.select(); } catch (e) {}
+      }
       function renderFavs() {
         var wrap = $("favList");
         wrap.innerHTML = "";
@@ -1311,6 +1354,10 @@
           var b = document.createElement("button");
           b.type = "button"; b.textContent = f.name;
           b.addEventListener("click", function () { setLocation(f.lat, f.lon, f.name, true); });
+          var ren = document.createElement("button");
+          ren.type = "button"; ren.className = "ren"; ren.textContent = "名前変更";
+          ren.setAttribute("aria-label", f.name + " の名前を変更");
+          ren.addEventListener("click", function () { startRenameFav(i, chip); });
           var link = document.createElement("button");
           link.type = "button"; link.className = "del"; link.textContent = "リンク";
           link.setAttribute("aria-label", f.name + " のリンクをコピー");
@@ -1320,17 +1367,52 @@
           del.addEventListener("click", function () {
             state.favs.splice(i, 1); saveJSON("droneWxFavs", state.favs); renderFavs();
           });
-          chip.appendChild(b); chip.appendChild(link); chip.appendChild(del);
+          chip.appendChild(b); chip.appendChild(ren); chip.appendChild(link); chip.appendChild(del);
           wrap.appendChild(chip);
         });
+      }
+      /* 追加前に名前を確認・編集できる入力欄を出す */
+      function openFavAdd() {
+        var box = $("favAddBox");
+        var lat = state.lat, lon = state.lon;
+        box.hidden = false;
+        box.innerHTML = "";
+        var label = document.createElement("span");
+        label.className = "small"; label.textContent = "保存する名前：";
+        var input = document.createElement("input");
+        input.type = "text"; input.maxLength = 40;
+        input.value = state.name.length > 40 ? state.name.slice(0, 40) : state.name;
+        input.setAttribute("aria-label", "お気に入りに保存する名前");
+        var add = document.createElement("button");
+        add.type = "button"; add.className = "primary"; add.textContent = "保存";
+        var cancel = document.createElement("button");
+        cancel.type = "button"; cancel.textContent = "キャンセル";
+        function close() { box.hidden = true; box.innerHTML = ""; }
+        function commit() {
+          var exists = state.favs.some(function (f) { return Math.abs(f.lat - lat) < 0.001 && Math.abs(f.lon - lon) < 0.001; });
+          if (exists) { close(); showError("この地点はすでにお気に入りにあります。"); return; }
+          var v = input.value.trim();
+          var name = (v || state.name).slice(0, 40);
+          state.favs.push({ name: name, lat: lat, lon: lon });
+          saveJSON("droneWxFavs", state.favs);
+          close();
+          renderFavs();
+        }
+        add.addEventListener("click", commit);
+        cancel.addEventListener("click", close);
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); commit(); }
+          else if (e.key === "Escape") { close(); }
+        });
+        box.appendChild(label); box.appendChild(input); box.appendChild(add); box.appendChild(cancel);
+        input.focus();
+        try { input.select(); } catch (e) {}
       }
       $("btnFav").addEventListener("click", function () {
         var exists = state.favs.some(function (f) { return Math.abs(f.lat - state.lat) < 0.001 && Math.abs(f.lon - state.lon) < 0.001; });
         if (exists) { showError("この地点はすでにお気に入りにあります。"); return; }
-        var shortName = state.name.length > 18 ? state.name.slice(0, 18) : state.name;
-        state.favs.push({ name: shortName, lat: state.lat, lon: state.lon });
-        saveJSON("droneWxFavs", state.favs);
-        renderFavs();
+        showError("");
+        openFavAdd();
       });
 
       /* ================= 設定 ================= */
