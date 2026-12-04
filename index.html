@@ -1961,13 +1961,16 @@
         var size = window.__map.getSize();
         var ctx = windCtx;
         ctx.globalCompositeOperation = "destination-in";
-        ctx.fillStyle = "rgba(0,0,0,0.88)";
+        ctx.fillStyle = "rgba(0,0,0,0.92)";
         ctx.fillRect(0, 0, size.x, size.y);
         ctx.globalCompositeOperation = "source-over";
         if (!windField) return;
         ctx.lineWidth = 1.4;
         ctx.lineCap = "round";
-        var adv = 80 * (dt / 16.7); // 1フレームあたりのシミュレーション秒数（約80秒）
+        /* 見かけ速度は画面ピクセル基準で決める：風速1m/sあたり16px/秒に比例（上限360px/秒）。
+           地理座標ベースだと拡大するほど速く見えるため、移動量をピクセルで計算してから緯度経度へ戻す。
+           これでどのズームでも「色（風速）と速さ」の対応が同じになり、弱風（水色）はゆっくり漂う。 */
+        var frameSec = dt / 1000;
         while (particles.length < particleBudget) particles.push(spawnParticle());
         if (particles.length > particleBudget) particles.length = particleBudget;
         for (var i = 0; i < particles.length; i++) {
@@ -1975,16 +1978,18 @@
           var s = sampleWind(p.lat, p.lon);
           if (!s || p.age > p.maxAge) { particles[i] = spawnParticle(); continue; }
           var from = window.__map.latLngToContainerPoint([p.lat, p.lon]);
-          var nlat = p.lat + (s.v * adv) / 110540;
-          var nlon = p.lon + (s.u * adv) / (111320 * Math.cos(p.lat * Math.PI / 180));
-          var to = window.__map.latLngToContainerPoint([nlat, nlon]);
+          var pxLen = Math.min(s.spd * 16, 360) * frameSec;
+          var dx = 0, dy = 0;
+          if (s.spd > 0.01) { dx = (s.u / s.spd) * pxLen; dy = -(s.v / s.spd) * pxLen; }
+          var to = window.L.point(from.x + dx, from.y + dy);
           if (to.x < -20 || to.y < -20 || to.x > size.x + 20 || to.y > size.y + 20) { particles[i] = spawnParticle(); continue; }
           ctx.strokeStyle = windColor(s.spd);
           ctx.beginPath();
           ctx.moveTo(from.x, from.y);
           ctx.lineTo(to.x, to.y);
           ctx.stroke();
-          p.lat = nlat; p.lon = nlon; p.age++;
+          var nll = window.__map.containerPointToLatLng(to);
+          p.lat = nll.lat; p.lon = nll.lng; p.age++;
         }
       }
       function startWindAnim() {
