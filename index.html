@@ -320,6 +320,7 @@
         </div>
         <div class="btnrow">
           <button type="button" class="primary" id="btnGeo">現在地を使う</button>
+          <button type="button" class="primary" id="btnTTF">TTF</button>
           <button type="button" id="btnFav">☆ お気に入りに保存</button>
           <button type="button" id="btnReload">予報を更新</button>
         </div>
@@ -1218,6 +1219,11 @@
           function () { showError("現在地を取得できませんでした。位置情報の許可を確認するか、検索・地図で指定してください。"); },
           { enableHighAccuracy: true, timeout: 12000 }
         );
+      });
+      /* TTF（フォールバックと同じ地点へ即切替） */
+      $("btnTTF").addEventListener("click", function () {
+        showError("");
+        setLocation(35.162593, 137.434588, "TTF（豊田市足助地区）", true);
       });
       $("btnReload").addEventListener("click", function () {
         loadForecasts(); loadRadarTimes();
