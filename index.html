@@ -16,8 +16,9 @@
     <main>
       <!-- ======== 地点 ======== -->
       <section class="card locbar" aria-label="地点の選択">
-        <div>
+        <div class="loc-head">
           <div class="locname" id="locName">TTF（豊田市足助地区）</div>
+          <button type="button" class="info-btn" data-tips="location" aria-label="地点とお気に入りの使い方を表示">i</button>
         </div>
         <div class="btnrow">
           <button type="button" id="btnGeo">現在地を使う</button>
@@ -32,9 +33,7 @@
         <div class="results" id="searchResults" hidden></div>
         <div class="favadd" id="favAddBox" hidden></div>
         <div class="favs" id="favList" aria-label="お気に入り地点"></div>
-        <p class="tiny" style="margin:0">お気に入りはこの端末のブラウザ内に保存されます。履歴・サイトデータを消去すると消えるため、大事な地点はリンクアイコンでリンクをコピーしてメモ等に残してください。名前は鉛筆アイコンから後から直せます（リンクは変更後の名前で作られます）。</p>
         <p class="tiny" id="geoNote" style="margin:0" hidden></p>
-        <p class="small" style="margin:0">すぐ下の地図をタップ、またはピンをドラッグしても地点を変えられます（予報はすべてその地点で表示されます）。</p>
       </section>
 
       <!-- ======== ドローン飛行可否（アコーディオン・初期は閉） ======== -->
@@ -44,6 +43,7 @@
             <span class="ai-summary-title">ドローン飛行可否</span>
             <span class="ai-summary-sub">場所名を入れて、Google AI検索でそのまま調べられます</span>
           </span>
+          <button type="button" class="info-btn" data-tips="ai" aria-label="ドローン飛行可否の使い方を表示">i</button>
           <span class="ai-summary-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </summary>
         <div class="ai-body">
@@ -56,7 +56,6 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
               Google AIで調べる
             </a>
-            <p class="google-ai-note">上の場所名で Google AIモード（新しいタブ）を開きます。</p>
             <p class="google-ai-query mono" id="googleAiQueryPreview" aria-live="polite"></p>
           </div>
           <div class="ai-chips" aria-label="よく調べる場所">
@@ -75,7 +74,7 @@
 
       <!-- ======== 雨量レーダー ======== -->
       <section class="card" aria-label="雨雲レーダー">
-        <h2 class="sec">雨雲レーダーと風の流れ <span class="sub">下のタブで切替（レーダー：気象庁ナウキャスト5分刻み／風：モデル予報をアニメーション表示）</span></h2>
+        <div class="sec-head"><h2 class="sec">雨雲レーダーと風の流れ</h2><button type="button" class="info-btn" data-tips="map" aria-label="地図とレーダーの使い方を表示">i</button></div>
         <div class="layertabs" id="layerTabs" role="tablist" aria-label="地図レイヤーの切替">
           <button type="button" data-layer="radar" class="on">雨雲レーダー</button>
           <button type="button" data-layer="wind">風の流れ</button>
@@ -115,7 +114,6 @@
           <button type="button" data-wmodel="gfs_seamless">GFS</button>
         </div>
         <p class="windstatus" id="windStatus" hidden></p>
-        <p class="tiny" style="margin:6px 0 0">地図をタップするとその地点の予報に切り替わります。ピンはドラッグで移動できます。風の流れは地図を動かすと、その範囲で取得し直します。</p>
       </section>
 
       <!-- ======== 風ヒーロー ======== -->
@@ -150,11 +148,13 @@
 
       <!-- ======== 予報タブ（この先2時間／向こう3日／向こう2週間・横スライド切替） ======== -->
       <section class="card" aria-label="予報の切り替え表示">
+        <div class="sec-head"><div class="fctabs-wrap">
         <div class="layertabs fctabs" id="fcTabs" role="tablist" aria-label="予報の表示切替">
           <button type="button" role="tab" data-fc="0" class="on" aria-selected="true">この先2時間</button>
           <button type="button" role="tab" data-fc="1" aria-selected="false">向こう3日</button>
           <button type="button" role="tab" data-fc="2" aria-selected="false">向こう2週間</button>
         </div>
+        </div><button type="button" class="info-btn" data-tips="forecast" aria-label="予報タブの見方を表示">i</button></div>
         <div class="fcviewport" id="fcViewport">
           <div class="fctrack" id="fcTrack">
             <div class="fcpanel" role="tabpanel" aria-label="この先2時間">
@@ -164,18 +164,14 @@
                 <div class="minnote-h">備考<span class="sub">コマの並びだけでは分からない、この先2時間の変化の見通し</span></div>
                 <div id="minNoteBody"></div>
               </div>
-              <p class="tiny" style="margin:6px 0 0">各コマ：天気アイコン／風速（大きく表示・矢印は風の吹く先）／突風／降水量（下の青バー＝降水量の目安）。色は下の設定の閾値で判定しています。</p>
             </div>
             <div class="fcpanel" role="tabpanel" aria-label="向こう3日">
               <p class="small fcsub">統合モデル・タップでその日に切替</p>
               <div class="dailygrid" id="dailyGrid"></div>
-              <p class="tiny" style="margin:6px 0 0">各日：代表天気アイコン／最高・最低気温／降水確率（最大）。風の詳細は下のモデル比較でその日を選んで確認できます。</p>
             </div>
             <div class="fcpanel" role="tabpanel" aria-label="向こう2週間">
               <p class="small fcsub">全モデル平均・横並び表示（日付が横に並びます）</p>
               <div class="wklist" id="wkList" aria-label="向こう2週間の日別予報（横スクロール）"><p class="small">読み込み中…</p></div>
-              <p class="wk-hint" aria-hidden="true">← 横にスクロールして14日分を見る →</p>
-              <p class="tiny" style="margin:6px 0 0">各値は、その日にデータのあるモデル（統合／JMA／ECMWF／GFS／ICON）の平均です。天気は最も多い予報を採用。8日目以降は精度が落ちるため目安としてご覧ください。先頭3日はタップで上の表示に切り替わります。</p>
             </div>
           </div>
         </div>
@@ -184,7 +180,7 @@
 
       <!-- ======== モデル比較 ======== -->
       <section class="card" aria-label="モデル別予報の比較">
-        <h2 class="sec">モデル別予報の比較 <span class="sub">同じ地点・同じ時刻を5モデル横並び</span></h2>
+        <div class="sec-head"><h2 class="sec">モデル別予報の比較 <span class="sub">同じ地点・同じ時刻を5モデル横並び</span></h2><button type="button" class="info-btn" data-tips="compare" aria-label="モデル比較の見方を表示">i</button></div>
         <div class="tabs" id="dateTabs" role="tablist"></div>
         <div class="tabs" id="rangeTabs">
           <button type="button" data-range="evening" class="on">夕方〜夜（16–22時）</button>
@@ -211,7 +207,6 @@
           <span><span class="sw" style="background:var(--ok-bg);border:1px solid var(--ok)"></span>目安内</span>
           <span><span class="sw" style="background:var(--warn-bg);border:1px solid var(--warn)"></span>注意</span>
           <span><span class="sw" style="background:var(--danger-bg);border:1px solid var(--danger)"></span>危険</span>
-          <span>各セル：天気アイコン＋風速／突風（m/s）、矢印は風の吹く先</span>
         </div>
         <p class="small" id="cmpNote" style="margin:8px 0 0"></p>
         <div class="dgrid" id="detailGrid"></div>
@@ -224,9 +219,10 @@
         <p class="small" id="jmaTextWind" style="margin:4px 0 0"></p>
       </section>
 
-      <!-- ======== 各社のデータ出典 ======== -->
+      <!-- ======== 各社のデータ出典（アコーディオン・初期は閉） ======== -->
       <section class="card" aria-label="各社の天気予報のデータについて">
-        <h2 class="sec">各社の天気は、どのデータで表示している？ <span class="sub">予報が割れる理由</span></h2>
+        <details class="panel" id="sourcesPanel">
+          <summary>各社の天気は、どのデータで表示している？ <span class="sub">予報が割れる理由</span> <button type="button" class="info-btn" data-tips="sources" aria-label="予報が割れる理由の補足を表示">i</button></summary>
         <div class="cmpwrap">
           <table class="cmp src">
             <thead>
@@ -256,20 +252,13 @@
             </tbody>
           </table>
         </div>
-        <p class="small" style="margin:8px 0 0">
-          つまり「各社で予報が違う」理由は2つあります。①計算モデル自体が違う（気象庁MSM／欧州ECMWF／米国GFSなど）、
-          ②同じ観測データを土台にしても、作り手ごとの補正や予報士の判断が違う。このページは各モデルの“生”の数値を横並びにしているので、
-          どの時刻でどれだけ割れているかがそのまま見えます。
-        </p>
+        </details>
       </section>
 
       <!-- ======== 判定の目安（設定） ======== -->
       <section class="card">
         <details class="panel" id="settingsPanel">
-          <summary>判定の目安（閾値）を変更する</summary>
-          <p class="small" style="margin:6px 0 0">
-            これは運用判断のための<strong>目安</strong>で、公式の飛行可否基準ではありません。現場のルールや機体・運航マニュアルに合わせて変更してください。設定はこの端末に保存されます。
-          </p>
+          <summary>判定の目安（閾値）を変更する <button type="button" class="info-btn" data-tips="settings" aria-label="判定の目安についての説明を表示">i</button></summary>
           <div class="setgrid">
             <label>風速：注意（m/s 以上）<input type="number" id="thWindWarn" min="0" max="30" step="0.5" /></label>
             <label>風速：危険（m/s 以上）<input type="number" id="thWindDanger" min="0" max="30" step="0.5" /></label>
@@ -280,7 +269,6 @@
             <button type="button" class="primary" id="btnSaveTh">設定を保存して再判定</button>
             <button type="button" id="btnResetTh">初期値に戻す</button>
           </div>
-          <p class="tiny" style="margin:8px 0 0">初期値：風速 5m/s＝注意・8m/s＝危険、突風 8m/s＝注意・12m/s＝危険。</p>
         </details>
       </section>
 
@@ -294,9 +282,17 @@
       </footer>
     </main>
 
+    <div class="tips-overlay" id="tipsOverlay" hidden>
+      <div class="tips-dialog" role="dialog" aria-modal="true" aria-labelledby="tipsTitle">
+        <div class="tips-head"><h3 id="tipsTitle">Tips</h3><button type="button" class="tips-close" id="tipsClose" aria-label="閉じる">×</button></div>
+        <div class="tips-body" id="tipsBody"></div>
+      </div>
+    </div>
+
     <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="app.js"></script>
+    
   </body>
 </html>
