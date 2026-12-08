@@ -188,6 +188,32 @@
       .ai-raw summary { cursor:pointer; font-weight:900; }
       .ai-raw pre { white-space:pre-wrap; overflow-wrap:anywhere; background: var(--surface2); border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; line-height:1.6; }
 
+      /* ---------- ドローン飛行可否アコーディオン（初期は閉） ---------- */
+      details.ai-panel { padding: 0; overflow: hidden; }
+      details.ai-panel > summary.ai-summary {
+        list-style: none; cursor: pointer;
+        display: flex; align-items: center; gap: 10px;
+        padding: 14px; min-height: 3.25rem;
+      }
+      details.ai-panel > summary.ai-summary::-webkit-details-marker { display: none; }
+      details.ai-panel > summary.ai-summary::marker { content: ""; }
+      .ai-summary-main { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .ai-summary-title { font-size: 15px; font-weight: 900; white-space: nowrap; }
+      .ai-summary-sub { font-size: 12px; font-weight: 500; color: var(--ink2); }
+      .ai-summary-chevron {
+        flex: 0 0 auto; width: 30px; height: 30px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid var(--line); border-radius: 999px;
+        background: var(--surface2); color: var(--ink2);
+        transition: transform .2s ease;
+      }
+      details.ai-panel[open] > summary.ai-summary .ai-summary-chevron { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { .ai-summary-chevron { transition: none; } }
+      .ai-body { padding: 0 14px 14px; }
+      .ai-body .google-ai-box { margin-top: 12px; }
+      /* AI判定するボタン・GAS URL設定・判定結果は非表示（コードは残す） */
+      #aiSubmitBtn, #aiGasBox, #aiResult { display: none !important; }
+
       /* ---------- hero (wind first) ---------- */
       .hero {
         background: var(--hero-bg); color: var(--hero-ink);
