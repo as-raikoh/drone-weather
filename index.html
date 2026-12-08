@@ -41,14 +41,14 @@
       <section class="card" aria-label="ドローン飛行可否のAI判定">
         <h2 class="sec">ドローン飛行可否 AI判定 <span class="sub">場所名を入れて、Google AI検索でそのまま調べられます</span></h2>
         <form class="searchrow" id="aiForm" style="margin-top:10px">
-          <input type="search" id="aiInput" placeholder="場所の名称（例：河原子北浜スポーツ広場）" autocomplete="off" enterkeyhint="search" value="" />
+          <input type="search" id="aiInput" placeholder="場所の名称（例：豊洲ぐるり公園）" autocomplete="off" enterkeyhint="search" value="" />
           <button type="submit" id="aiSubmitBtn">AI判定する</button>
         </form>
         <div class="google-ai-box" aria-label="Google AIで調べる">
-          <button type="button" class="google-ai-btn" id="btnGoogleAi">
+          <a class="google-ai-btn is-disabled" id="btnGoogleAi" href="#" target="_blank" rel="noopener" aria-disabled="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
             Google AIで調べる
-          </button>
+          </a>
           <p class="google-ai-note">上の場所名で Google AIモード（新しいタブ）を開きます。AI判定（GAS）より、まずこちらで最新情報を確認できます。</p>
           <p class="google-ai-query mono" id="googleAiQueryPreview" aria-live="polite"></p>
         </div>
