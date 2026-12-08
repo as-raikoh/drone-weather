@@ -37,30 +37,38 @@
         <p class="small" style="margin:0">すぐ下の地図をタップ、またはピンをドラッグしても地点を変えられます（予報はすべてその地点で表示されます）。</p>
       </section>
 
-      <!-- ======== ドローン飛行可否 AI判定 ======== -->
-      <section class="card" aria-label="ドローン飛行可否のAI判定">
-        <h2 class="sec">ドローン飛行可否 AI判定 <span class="sub">場所名を入れて、Google AI検索でそのまま調べられます</span></h2>
-        <form class="searchrow" id="aiForm" style="margin-top:10px">
-          <input type="search" id="aiInput" placeholder="場所の名称（例：豊洲ぐるり公園）" autocomplete="off" enterkeyhint="search" value="" />
-          <button type="submit" id="aiSubmitBtn">AI判定する</button>
-        </form>
-        <div class="google-ai-box" aria-label="Google AIで調べる">
-          <a class="google-ai-btn is-disabled" id="btnGoogleAi" href="#" target="_blank" rel="noopener" aria-disabled="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-            Google AIで調べる
-          </a>
-          <p class="google-ai-note">上の場所名で Google AIモード（新しいタブ）を開きます。AI判定（GAS）より、まずこちらで最新情報を確認できます。</p>
-          <p class="google-ai-query mono" id="googleAiQueryPreview" aria-live="polite"></p>
+      <!-- ======== ドローン飛行可否（アコーディオン・初期は閉） ======== -->
+      <details class="card ai-panel" id="aiAccordion">
+        <summary class="ai-summary">
+          <span class="ai-summary-main">
+            <span class="ai-summary-title">ドローン飛行可否</span>
+            <span class="ai-summary-sub">場所名を入れて、Google AI検索でそのまま調べられます</span>
+          </span>
+          <span class="ai-summary-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </summary>
+        <div class="ai-body">
+          <form class="searchrow" id="aiForm">
+            <input type="search" id="aiInput" placeholder="場所の名称（例：豊洲ぐるり公園）" autocomplete="off" enterkeyhint="search" value="" />
+            <button type="submit" id="aiSubmitBtn" hidden aria-hidden="true" tabindex="-1">AI判定する</button>
+          </form>
+          <div class="google-ai-box" aria-label="Google AIで調べる">
+            <a class="google-ai-btn is-disabled" id="btnGoogleAi" href="#" target="_blank" rel="noopener" aria-disabled="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              Google AIで調べる
+            </a>
+            <p class="google-ai-note">上の場所名で Google AIモード（新しいタブ）を開きます。</p>
+            <p class="google-ai-query mono" id="googleAiQueryPreview" aria-live="polite"></p>
+          </div>
+          <div class="ai-chips" aria-label="よく調べる場所">
+            <span class="small" style="align-self:center">例：</span>
+            <button type="button" data-ai-example="河原子北浜スポーツ広場">河原子北浜スポーツ広場</button>
+            <button type="button" data-ai-example="TTF（豊田市足助地区）">TTF（豊田市足助地区）</button>
+          </div>
+          <div id="aiGasBox" hidden aria-hidden="true"></div>
+          <div id="aiResult" aria-live="polite" hidden aria-hidden="true"></div>
+          <p class="tiny" style="margin:10px 0 0">AI判定は公開情報にもとづく目安です。公園・スポーツ施設は航空法で可でも管理者ルールで禁止の場合があります。実際に飛ばす前に、必ず施設管理者への確認と DIPS 2.0／飛行禁止空域マップでの最終確認をしてください。</p>
         </div>
-        <div class="ai-chips" aria-label="よく調べる場所">
-          <span class="small" style="align-self:center">例：</span>
-          <button type="button" data-ai-example="河原子北浜スポーツ広場">河原子北浜スポーツ広場</button>
-          <button type="button" data-ai-example="TTF（豊田市足助地区）">TTF（豊田市足助地区）</button>
-        </div>
-        <div id="aiGasBox"></div>
-        <div id="aiResult" aria-live="polite"></div>
-        <p class="tiny" style="margin:10px 0 0">AI判定は公開情報にもとづく目安です。公園・スポーツ施設は航空法で可でも管理者ルールで禁止の場合があります。実際に飛ばす前に、必ず施設管理者への確認と DIPS 2.0／飛行禁止空域マップでの最終確認をしてください。</p>
-      </section>
+      </details>
 
       <div class="err" id="errBox" role="alert"></div>
       <p class="loading" id="loadingMsg">予報を取得中…（5モデル分をまとめて読み込みます）</p>
