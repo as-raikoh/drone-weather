@@ -461,6 +461,7 @@
         background: var(--surface); color: var(--ink);
       }
       details.panel > summary { cursor: pointer; font-weight: 900; font-size: 15px; padding: 4px 0; min-height: 2.25rem; }
+      details.panel > summary .sub { font-size: 12px; font-weight: 500; color: var(--ink2); }
       .err {
         background: var(--danger-bg); color: var(--danger); border-radius: 8px;
         padding: 10px 12px; font-size: 13px; font-weight: 700; margin-top: 12px; display: none;
@@ -469,4 +470,45 @@
       footer { margin-top: 20px; font-size: 12px; color: var(--ink3); line-height: 1.7; }
       footer a { color: var(--accent); }
       .leaflet-container { font: inherit; }
+
+      /* ---------- Tips（ⓘポップアップ） ---------- */
+      .loc-head { display: flex; align-items: flex-start; gap: 8px; }
+      .loc-head .locname { flex: 1; min-width: 0; }
+      .sec-head { display: flex; align-items: flex-start; gap: 8px; }
+      .sec-head h2.sec, .sec-head .fctabs-wrap { flex: 1; min-width: 0; }
+      .info-btn {
+        flex: 0 0 auto; width: 30px; height: 30px; min-width: 30px; min-height: 30px;
+        padding: 0; border-radius: 999px; border: 1px solid var(--line);
+        background: var(--surface2); color: var(--accent);
+        font-size: 15px; font-weight: 900; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      }
+      .info-btn:active { transform: translateY(1px); }
+      .tips-overlay {
+        position: fixed; inset: 0; z-index: 4000;
+        background: rgba(8, 20, 28, .55);
+        display: flex; align-items: flex-end; justify-content: center;
+        padding: 0;
+      }
+      .tips-overlay[hidden] { display: none; }
+      @media (min-width: 640px) { .tips-overlay { align-items: center; padding: 20px; } }
+      .tips-dialog {
+        background: var(--surface); color: var(--ink);
+        width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto;
+        border-radius: 14px 14px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 10px 40px rgba(0,0,0,.3);
+      }
+      @media (min-width: 640px) { .tips-dialog { border-radius: 14px; padding-bottom: 18px; } }
+      .tips-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+      .tips-head h3 { flex: 1; margin: 0; font-size: 16px; font-weight: 900; }
+      .tips-close {
+        flex: 0 0 auto; width: 36px; height: 36px; min-width: 36px; min-height: 36px;
+        padding: 0; border-radius: 999px; font-size: 18px; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .tips-body { font-size: 14px; line-height: 1.75; }
+      .tips-body p { margin: 0 0 10px; }
+      .tips-body p:last-child { margin-bottom: 0; }
+      .tips-body ul { margin: 0 0 10px; padding-left: 20px; }
+      .tips-body li { margin: 3px 0; }
     
