@@ -161,8 +161,9 @@
       .ai-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
       .ai-chips button { border-radius:999px; padding:4px 12px; font-size:13px; }
       .google-ai-box { margin-top:12px; border:2px solid var(--accent); border-radius:10px; padding:12px; background: var(--surface); }
-      .google-ai-btn { width:100%; min-height:3.4rem; font-size:17px; font-weight:900; letter-spacing:.02em; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); display:flex; align-items:center; justify-content:center; gap:9px; border-radius:9px; padding:12px 16px; box-shadow: 0 2px 8px rgba(3,105,161,.25); }
+      .google-ai-btn { width:100%; min-height:3.4rem; font-size:17px; font-weight:900; letter-spacing:.02em; background: var(--accent); border:1px solid var(--accent); color: var(--accent-ink); display:flex; align-items:center; justify-content:center; gap:9px; border-radius:9px; padding:12px 16px; box-shadow: 0 2px 8px rgba(3,105,161,.25); text-decoration:none; cursor:pointer; box-sizing:border-box; }
       .google-ai-btn:active { transform: translateY(1px); }
+      .google-ai-btn.is-disabled, .google-ai-btn[aria-disabled="true"] { opacity:.45; pointer-events:none; cursor:default; box-shadow:none; }
       .google-ai-btn svg { flex:0 0 auto; }
       .google-ai-note { margin:8px 0 0; font-size:12.5px; color: var(--ink2); line-height:1.6; text-align:center; }
       .google-ai-query { margin:6px 0 0; font-size:12px; color: var(--ink2); background: var(--surface2); border:1px solid var(--line); border-radius:6px; padding:6px 8px; overflow-wrap:anywhere; text-align:center; }
