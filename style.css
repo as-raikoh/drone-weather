@@ -272,6 +272,16 @@
       .daycard .temps .hi { color: #dc2626; } .daycard .temps .lo { color: #2563eb; }
       @media (prefers-color-scheme: dark) { .daycard .temps .hi { color: #f87171; } .daycard .temps .lo { color: #60a5fa; } }
       .daycard .dpop { font-size: 11px; color: var(--ink2); margin-top: 5px; display: flex; flex-direction: column; gap: 3px; align-items: center; }
+      /* 各日の簡易分析文（既存情報の下・小さめ文字）。3枚で高さが揃うよう最小高さを確保 */
+      .daycard .dan {
+        margin-top: 8px; padding: 7px 6px 1px;
+        border-top: 1px solid var(--line);
+        font-size: 11.5px; font-weight: 500; line-height: 1.6;
+        color: var(--ink2); text-align: left; overflow-wrap: anywhere;
+        min-height: calc(1.6em * 3 + 8px);
+      }
+      .daycard .dan:empty { visibility: hidden; }
+      .daycard.on .dan { color: var(--ink2); -webkit-text-fill-color: var(--ink2); }
 
       /* ---------- 向こう2週間（横並び・横スクロール） ---------- */
       .wklist {
@@ -361,10 +371,24 @@
         .fcviewport, .fctrack { transition: none; }
       }
 
-      /* ---------- minutely strip ---------- */
-      .minrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-bottom: 4px; }
+      /* ---------- minutely strip（横並び1列・横スクロール） ---------- */
+      .minwrap { min-width: 0; max-width: 100%; }
+      .minrow {
+        display: flex; flex-wrap: nowrap; gap: 6px;
+        overflow-x: auto; overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        padding: 2px 2px 8px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line) transparent;
+      }
+      .minrow::-webkit-scrollbar { height: 5px; }
+      .minrow::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+      .minrow::-webkit-scrollbar-track { background: transparent; }
       .mincell {
-        min-width: 0; border: 1px solid var(--line); border-radius: 8px;
+        flex: 0 0 120px; width: 120px; min-width: 120px;
+        scroll-snap-align: start;
+        border: 1px solid var(--line); border-radius: 8px;
         padding: 8px 4px; text-align: center; background: var(--surface2);
         overflow-wrap: anywhere;
       }
@@ -377,11 +401,10 @@
       .mincell.lv-warn { border-top: 4px solid var(--warn); }
       .mincell.lv-danger { border-top: 4px solid var(--danger); }
       .minnote {
-        margin-top: 10px; background: var(--surface2); border: 1px solid var(--line);
+        margin: 0 0 10px; background: var(--surface2); border: 1px solid var(--line);
         border-radius: 8px; padding: 10px 12px; font-size: 13.5px; line-height: 1.65;
       }
-      .minnote-h { font-weight: 900; font-size: 13px; margin-bottom: 2px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-      .minnote-h .sub { font-size: 11px; font-weight: 500; color: var(--ink2); }
+      .minnote-h { font-weight: 900; font-size: 13px; margin-bottom: 2px; }
       .minnote p { margin: 0; }
       .minnote-list { margin: 2px 0 0; padding-left: 18px; }
       .minnote-list li { margin: 2px 0; }
