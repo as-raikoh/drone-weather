@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=1796695281">
+    <link rel="stylesheet" href="style.css?v=1796697439">
   </head>
   <body>
     <main>
@@ -190,14 +190,8 @@
         <div class="cmpwrap">
           <table class="cmp" id="cmpTable">
             <thead>
-              <tr>
-                <th style="text-align:left">時刻</th>
-                <th>統合<br />best_match</th>
-                <th>気象庁系<br />JMA</th>
-                <th>欧州<br />ECMWF</th>
-                <th>米国<br />GFS</th>
-                <th>ドイツ<br />ICON</th>
-                <th>風速の<br />バラつき</th>
+              <tr id="cmpHeadRow">
+                <th class="sticky-col" style="text-align:left">モデル</th>
               </tr>
             </thead>
             <tbody id="cmpBody"></tbody>
@@ -207,6 +201,7 @@
           <span><span class="sw" style="background:var(--ok-bg);border:1px solid var(--ok)"></span>目安内</span>
           <span><span class="sw" style="background:var(--warn-bg);border:1px solid var(--warn)"></span>注意</span>
           <span><span class="sw" style="background:var(--danger-bg);border:1px solid var(--danger)"></span>危険</span>
+          <span>風速の数字：<b class="lg-max">赤字</b>＝その時刻の最大／<b class="lg-min">青字</b>＝最小</span>
         </div>
         <p class="small" id="cmpNote" style="margin:8px 0 0"></p>
         <div class="dgrid" id="detailGrid"></div>
@@ -292,7 +287,7 @@
     <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="app.js?v=1796695281"></script>
+    <script src="app.js?v=1796697439"></script>
     
   </body>
 </html>
