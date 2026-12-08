@@ -851,32 +851,103 @@
         if (typeof layerMode !== "undefined" && layerMode === "wind") fetchWindField();
       });
 
-      /* 検索 */
+      /* 検索（地名・施設名・住所・緯度経度） */
+      /* 緯度経度の直接入力を判定する。"36.551549, 140.644597" / 空白区切り / 括弧つき / 全角入力に対応。
+         1つ目の絶対値が90超で2つ目が90以内なら「経度, 緯度」とみなして入れ替える。数値ペアでなければ null。 */
+      function parseLatLon(raw) {
+        var s = String(raw)
+          .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+          .replace(/．/g, ".").replace(/，/g, ",").replace(/[－ー―]/g, "-")
+          .replace(/[()（）\[\]]/g, " ").trim();
+        var m = s.match(/^(-?\d+(?:\.\d+)?)[,\s、]+(-?\d+(?:\.\d+)?)$/);
+        if (!m) return null;
+        var a = parseFloat(m[1]), b = parseFloat(m[2]);
+        if (Math.abs(a) > 90 && Math.abs(b) <= 90) { var t = a; a = b; b = t; }
+        return { lat: a, lon: b };
+      }
+      /* 座標へ直接移動。まず仮の名前で表示し、逆ジオコーディングで地名が取れたら差し替える */
+      function goToCoords(lat, lon) {
+        setLocation(lat, lon, "指定地点（" + lat.toFixed(4) + ", " + lon.toFixed(4) + "）", true);
+        fetch("https://nominatim.openstreetmap.org/reverse?lat=" + lat + "&lon=" + lon + "&format=json&accept-language=ja&zoom=18")
+          .then(function (r) { return r.json(); })
+          .then(function (json) {
+            if (!json) return;
+            if (Math.abs(state.lat - lat) > 1e-9 || Math.abs(state.lon - lon) > 1e-9) return; /* 既に別の地点へ移動済み */
+            var ad = json.address || {};
+            var nm = json.name
+              || [ad.suburb || ad.neighbourhood || ad.quarter || ad.road, ad.city || ad.town || ad.village || ad.county].filter(Boolean).join(" ")
+              || (json.display_name ? json.display_name.split(",")[0] : "");
+            if (!nm) return;
+            state.name = nm;
+            $("locName").textContent = nm;
+            var mpn = $("mapPointName"); if (mpn) mpn.textContent = nm;
+          })
+          .catch(function () {});
+      }
       $("searchForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
         var q = $("searchInput").value.trim();
         if (!q) return;
         var box = $("searchResults");
+        /* 緯度経度が入力されたら地名検索せずその座標へ直接移動する */
+        var ll = parseLatLon(q);
+        if (ll) {
+          box.hidden = true; box.innerHTML = "";
+          if (Math.abs(ll.lat) > 90 || Math.abs(ll.lon) > 180) {
+            showError("座標が範囲外です。緯度は -90〜90、経度は -180〜180 で入力してください（例：36.551549, 140.644597）。");
+            return;
+          }
+          showError("");
+          goToCoords(ll.lat, ll.lon);
+          return;
+        }
         box.hidden = false;
         box.innerHTML = "<p class=\"small\">検索中…</p>";
-        var url = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=5&language=ja&format=json";
-        fetch(url).then(function (r) { return r.json(); }).then(function (json) {
-          var list = (json && json.results) || [];
-          if (!list.length) throw new Error("none");
-          renderSearchResults(list.map(function (it) {
-            return { name: it.name, sub: [it.admin1, it.country].filter(Boolean).join("・"), lat: it.latitude, lon: it.longitude };
-          }));
-        }).catch(function () {
-          // フォールバック: Nominatim
-          fetch("https://nominatim.openstreetmap.org/search?q=" + encodeURIComponent(q) + "&format=json&limit=5&accept-language=ja")
+        function showNotFound() {
+          box.innerHTML = "";
+          var p = document.createElement("p");
+          p.className = "small";
+          p.textContent = "見つかりませんでした。地名・住所・緯度経度（例：36.55, 140.64）で入力してください。";
+          box.appendChild(p);
+        }
+        function searchOpenMeteo() {
+          return fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=5&language=ja&format=json")
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+              return ((json && json.results) || []).map(function (it) {
+                return { name: it.name, sub: [it.admin1, it.country].filter(Boolean).join("・"), lat: it.latitude, lon: it.longitude };
+              });
+            });
+        }
+        function searchNominatim() {
+          return fetch("https://nominatim.openstreetmap.org/search?q=" + encodeURIComponent(q) + "&format=json&limit=5&accept-language=ja&addressdetails=1")
             .then(function (r) { return r.json(); })
             .then(function (list) {
-              if (!list || !list.length) { box.innerHTML = "<p class=\"small\">見つかりませんでした。地名を変えて試してください。</p>"; return; }
-              renderSearchResults(list.map(function (it) {
-                return { name: it.display_name.split(",")[0], sub: it.display_name, lat: parseFloat(it.lat), lon: parseFloat(it.lon) };
-              }));
-            })
-            .catch(function () { box.innerHTML = "<p class=\"small\">検索できませんでした。通信状態を確認してください。</p>"; });
+              return (list || []).map(function (it) {
+                var ad = it.address || {};
+                var nm = it.name
+                  || [ad.suburb || ad.neighbourhood || ad.quarter || ad.road, ad.city || ad.town || ad.village || ad.county].filter(Boolean).join(" ")
+                  || it.display_name.split(",")[0];
+                return { name: nm, sub: it.display_name, lat: parseFloat(it.lat), lon: parseFloat(it.lon) };
+              });
+            });
+        }
+        /* 住所らしい入力（都道府県・丁目・番地を含む）は住所検索に強い Nominatim を先に、
+           それ以外は従来どおり Open-Meteo を先に試し、空なら他方へフォールバックする */
+        var addressLike = /[都道府県]/.test(q) || /丁目|番地/.test(q);
+        var first = addressLike ? searchNominatim : searchOpenMeteo;
+        var second = addressLike ? searchOpenMeteo : searchNominatim;
+        first().then(function (items) {
+          if (items && items.length) { renderSearchResults(items); return null; }
+          return second().then(function (items2) {
+            if (items2 && items2.length) renderSearchResults(items2);
+            else showNotFound();
+          });
+        }).catch(function () {
+          second().then(function (items2) {
+            if (items2 && items2.length) renderSearchResults(items2);
+            else showNotFound();
+          }).catch(function () { box.innerHTML = "<p class=\"small\">検索できませんでした。通信状態を確認してください。</p>"; });
         });
         function renderSearchResults(items) {
           box.innerHTML = "";
