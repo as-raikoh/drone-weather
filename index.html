@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=1796698505">
+    <link rel="stylesheet" href="style.css?v=1796811229">
   </head>
   <body>
     <main>
@@ -183,9 +183,9 @@
         <div class="sec-head"><h2 class="sec">モデル別予報の比較 <span class="sub">同じ地点・同じ時刻を5モデル横並び</span></h2><button type="button" class="info-btn" data-tips="compare" aria-label="モデル比較の見方を表示">i</button></div>
         <div class="tabs" id="dateTabs" role="tablist"></div>
         <div class="tabs" id="rangeTabs">
+          <button type="button" data-range="day">日中（6–15時）</button>
           <button type="button" data-range="evening" class="on">夕方〜夜（16–22時）</button>
           <button type="button" data-range="all">全日</button>
-          <button type="button" data-range="day">日中（6–15時）</button>
         </div>
         <div class="cmpwrap">
           <table class="cmp" id="cmpTable">
@@ -202,6 +202,7 @@
           <span><span class="sw" style="background:var(--warn-bg);border:1px solid var(--warn)"></span>注意</span>
           <span><span class="sw" style="background:var(--danger-bg);border:1px solid var(--danger)"></span>危険</span>
           <span>風速の数字：<b class="lg-max">赤字</b>＝その時刻の最大／<b class="lg-min">青字</b>＝最小</span>
+          <span>黄色い時刻見出し＝モデル間のバラつきが大きい時刻（「バラつき」行も強調）</span>
         </div>
         <p class="small" id="cmpNote" style="margin:8px 0 0"></p>
         <div class="dgrid" id="detailGrid"></div>
@@ -287,7 +288,7 @@
     <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="app.js?v=1796698505"></script>
+    <script src="app.js?v=1796811229"></script>
     
   </body>
 </html>
