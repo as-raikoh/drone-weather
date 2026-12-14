@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=1797269448">
+    <link rel="stylesheet" href="style.css?v=1797270190">
   </head>
   <body>
     <main>
@@ -34,6 +34,86 @@
         <div class="favadd" id="favAddBox" hidden></div>
         <div class="favs" id="favList" aria-label="お気に入り地点"></div>
         <p class="tiny" id="geoNote" style="margin:0" hidden></p>
+      </section>
+
+      <!-- ======== 上部タブ（現在の時間帯／雨雲レーダー／風の流れ） ======== -->
+      <nav class="tabs toptabs" id="topTabs" role="tablist" aria-label="現在の時間帯・雨雲レーダー・風の流れの切替">
+        <button type="button" role="tab" data-top="now" class="on" aria-selected="true">現在の時間帯</button>
+        <button type="button" role="tab" data-top="radar" aria-selected="false">雨雲レーダー</button>
+        <button type="button" role="tab" data-top="wind" aria-selected="false">風の流れ</button>
+      </nav>
+
+      <div class="err" id="errBox" role="alert"></div>
+      <p class="loading" id="loadingMsg">予報を取得中…（5モデル分をまとめて読み込みます）</p>
+
+      <!-- ======== 風ヒーロー ======== -->
+      <div class="hero" id="hero" role="tabpanel" aria-label="現在の時間帯">
+        <div class="when" id="heroWhen">—</div>
+        <div class="windrow">
+          <div>
+            <div><span class="bignum mono" id="heroWind">–</span><span class="unit">m/s 風速</span></div>
+            <div class="gust">突風 <b class="mono" id="heroGust">–</b> m/s</div>
+          </div>
+          <div class="hero-wxbox">
+            <div id="heroIcon" aria-hidden="true"></div>
+            <div class="wxlabel" id="heroWx">—</div>
+            <div class="wxtemp"><span class="mono" id="heroTemp">–</span>℃</div>
+          </div>
+          <div>
+            <div style="font-size:15px"><span class="dirarrow" id="heroDirArrow">↑</span> <b id="heroDir">–</b></div>
+            <div class="gust">降水確率 <span class="mono" id="heroPop">–</span>%</div>
+            <div class="popwrap"><span class="popbar lg"><span class="popfill" id="heroPopFill" style="width:0%"></span></span></div>
+            <div class="gust" style="margin-top:6px">雲量 <span class="mono" id="heroCloudTop">–</span>% ／ 視程 <span class="mono" id="heroVisTop">–</span> km</div>
+          </div>
+        </div>
+        <div><span class="verdict ok" id="heroVerdict">判定 —</span></div>
+        <p class="spread-note" id="heroSpread"></p>
+        <div class="grid">
+          <div class="cell"><div class="k">上空80m 風速</div><div class="v mono"><span id="heroWind80">–</span><small> m/s</small></div></div>
+          <div class="cell"><div class="k">上空80m 風向</div><div class="v" id="heroDir80">–</div></div>
+          <div class="cell"><div class="k">視程</div><div class="v mono"><span id="heroVis">–</span><small> km</small></div></div>
+          <div class="cell"><div class="k">雲量</div><div class="v mono"><span id="heroCloud">–</span><small> %</small></div></div>
+        </div>
+      </div>
+
+      <!-- ======== 地図（雨雲レーダー／風の流れタブ選択時のみ表示） ======== -->
+      <section class="card" id="mapCard" role="tabpanel" aria-label="雨雲レーダー" hidden>
+        <div class="basemaps" id="baseMapRow" aria-label="ベースマップの切替">
+          <span class="small">ベースマップ：</span>
+          <button type="button" data-base="osm">標準</button>
+          <button type="button" data-base="esri">航空写真</button>
+          <button type="button" data-base="gsi">地理院地図</button>
+          <button type="button" data-base="gsiphoto" class="on">地理院・航空写真</button>
+          <button type="button" class="info-btn" data-tips="map" style="margin-left:auto" aria-label="地図とレーダーの使い方を表示">i</button>
+        </div>
+        <div class="mapwrap">
+          <div id="map"></div>
+          <div class="windlegend" id="windLegend" hidden>
+            <div>風速 m/s（線の色）</div>
+            <div class="bar"></div>
+            <div class="scale"><span>0</span><span>5</span><span>10</span><span>15</span><span>20+</span></div>
+          </div>
+        </div>
+        <p class="mappoint">予報地点（ピンの位置）：<span id="mapPointName">TTF（豊田市足助地区）</span>　<span class="mono" id="locMeta">35.162593, 137.434588</span></p>
+        <div class="radarctl" id="radarCtl">
+          <button type="button" class="primary" id="btnPlay">▶ 再生</button>
+          <input type="range" id="radarSlider" min="0" max="0" step="1" value="0" aria-label="レーダーの時刻" />
+          <span class="radartime mono" id="radarTime">—</span>
+          <span class="phase" id="radarPhase">—</span>
+        </div>
+        <div class="rainlegend" id="rainLegend"><span>弱い</span><div class="rainbar"></div><span>強い（mm/h）</span><span class="tiny" id="radarSrc"></span></div>
+        <div class="windctl" id="windCtl" hidden>
+          <button type="button" class="primary" id="btnWindPlay">▶ 時刻を進める</button>
+          <input type="range" id="windHourSlider" min="0" max="23" step="1" value="19" aria-label="風の予報時刻" />
+          <span class="radartime mono" id="windHourLabel">—</span>
+        </div>
+        <div class="windmodels" id="windModelRow" hidden>
+          <span class="small">モデル：</span>
+          <button type="button" data-wmodel="best_match" class="on">統合</button>
+          <button type="button" data-wmodel="ecmwf_ifs025">ECMWF</button>
+          <button type="button" data-wmodel="gfs_seamless">GFS</button>
+        </div>
+        <p class="windstatus" id="windStatus" hidden></p>
       </section>
 
       <!-- ======== ドローン飛行可否（アコーディオン・初期は閉） ======== -->
@@ -69,89 +149,12 @@
         </div>
       </details>
 
-      <div class="err" id="errBox" role="alert"></div>
-      <p class="loading" id="loadingMsg">予報を取得中…（5モデル分をまとめて読み込みます）</p>
-
-      <!-- ======== 雨量レーダー ======== -->
-      <section class="card" aria-label="雨雲レーダー">
-        <div class="sec-head"><h2 class="sec">雨雲レーダーと風の流れ</h2><button type="button" class="info-btn" data-tips="map" aria-label="地図とレーダーの使い方を表示">i</button></div>
-        <div class="layertabs" id="layerTabs" role="tablist" aria-label="地図レイヤーの切替">
-          <button type="button" data-layer="radar" class="on">雨雲レーダー</button>
-          <button type="button" data-layer="wind">風の流れ</button>
-        </div>
-        <div class="basemaps" id="baseMapRow" aria-label="ベースマップの切替">
-          <span class="small">ベースマップ：</span>
-          <button type="button" data-base="osm">標準</button>
-          <button type="button" data-base="esri">航空写真</button>
-          <button type="button" data-base="gsi">地理院地図</button>
-          <button type="button" data-base="gsiphoto" class="on">地理院・航空写真</button>
-        </div>
-        <div class="mapwrap">
-          <div id="map"></div>
-          <div class="windlegend" id="windLegend" hidden>
-            <div>風速 m/s（線の色）</div>
-            <div class="bar"></div>
-            <div class="scale"><span>0</span><span>5</span><span>10</span><span>15</span><span>20+</span></div>
-          </div>
-        </div>
-        <p class="mappoint">予報地点（ピンの位置）：<span id="mapPointName">TTF（豊田市足助地区）</span>　<span class="mono" id="locMeta">35.162593, 137.434588</span></p>
-        <div class="radarctl" id="radarCtl">
-          <button type="button" class="primary" id="btnPlay">▶ 再生</button>
-          <input type="range" id="radarSlider" min="0" max="0" step="1" value="0" aria-label="レーダーの時刻" />
-          <span class="radartime mono" id="radarTime">—</span>
-          <span class="phase" id="radarPhase">—</span>
-        </div>
-        <div class="rainlegend" id="rainLegend"><span>弱い</span><div class="rainbar"></div><span>強い（mm/h）</span><span class="tiny" id="radarSrc"></span></div>
-        <div class="windctl" id="windCtl" hidden>
-          <button type="button" class="primary" id="btnWindPlay">▶ 時刻を進める</button>
-          <input type="range" id="windHourSlider" min="0" max="23" step="1" value="19" aria-label="風の予報時刻" />
-          <span class="radartime mono" id="windHourLabel">—</span>
-        </div>
-        <div class="windmodels" id="windModelRow" hidden>
-          <span class="small">モデル：</span>
-          <button type="button" data-wmodel="best_match" class="on">統合</button>
-          <button type="button" data-wmodel="ecmwf_ifs025">ECMWF</button>
-          <button type="button" data-wmodel="gfs_seamless">GFS</button>
-        </div>
-        <p class="windstatus" id="windStatus" hidden></p>
-      </section>
-
-      <!-- ======== 風ヒーロー ======== -->
-      <div class="hero" id="hero" aria-label="現在の風">
-        <div class="when" id="heroWhen">—</div>
-        <div class="windrow">
-          <div>
-            <div><span class="bignum mono" id="heroWind">–</span><span class="unit">m/s 風速</span></div>
-            <div class="gust">突風 <b class="mono" id="heroGust">–</b> m/s</div>
-          </div>
-          <div class="hero-wxbox">
-            <div id="heroIcon" aria-hidden="true"></div>
-            <div class="wxlabel" id="heroWx">—</div>
-            <div class="wxtemp"><span class="mono" id="heroTemp">–</span>℃</div>
-          </div>
-          <div>
-            <div style="font-size:15px"><span class="dirarrow" id="heroDirArrow">↑</span> <b id="heroDir">–</b></div>
-            <div class="gust">降水確率 <span class="mono" id="heroPop">–</span>%</div>
-            <div class="popwrap"><span class="popbar lg"><span class="popfill" id="heroPopFill" style="width:0%"></span></span></div>
-            <div class="gust" style="margin-top:6px">雲量 <span class="mono" id="heroCloudTop">–</span>% ／ 視程 <span class="mono" id="heroVisTop">–</span> km</div>
-          </div>
-        </div>
-        <div><span class="verdict ok" id="heroVerdict">判定 —</span></div>
-        <p class="spread-note" id="heroSpread"></p>
-        <div class="grid">
-          <div class="cell"><div class="k">上空80m 風速</div><div class="v mono"><span id="heroWind80">–</span><small> m/s</small></div></div>
-          <div class="cell"><div class="k">上空80m 風向</div><div class="v" id="heroDir80">–</div></div>
-          <div class="cell"><div class="k">視程</div><div class="v mono"><span id="heroVis">–</span><small> km</small></div></div>
-          <div class="cell"><div class="k">雲量</div><div class="v mono"><span id="heroCloud">–</span><small> %</small></div></div>
-        </div>
-      </div>
-
-      <!-- ======== 予報タブ（この先2時間／向こう3日／向こう2週間・横スライド切替） ======== -->
+      <!-- ======== 予報タブ（この先2時間／向こう3日間／向こう2週間・横スライド切替） ======== -->
       <section class="card" aria-label="予報の切り替え表示">
         <div class="sec-head"><div class="fctabs-wrap">
         <div class="layertabs fctabs" id="fcTabs" role="tablist" aria-label="予報の表示切替">
           <button type="button" role="tab" data-fc="0" class="on" aria-selected="true">この先2時間</button>
-          <button type="button" role="tab" data-fc="1" aria-selected="false">向こう3日</button>
+          <button type="button" role="tab" data-fc="1" aria-selected="false">向こう3日間</button>
           <button type="button" role="tab" data-fc="2" aria-selected="false">向こう2週間</button>
         </div>
         </div><button type="button" class="info-btn" data-tips="forecast" aria-label="予報タブの見方を表示">i</button></div>
@@ -165,27 +168,17 @@
               </div>
               <div class="minwrap"><div class="minrow" id="minRow"></div></div>
             </div>
-            <div class="fcpanel" role="tabpanel" aria-label="向こう3日">
-              <p class="small fcsub">統合（風速・突風は自社加重ブレンド）・タップでその日に切替</p>
+            <div class="fcpanel" role="tabpanel" aria-label="向こう3日間">
+              <p class="small fcsub">統合（風速・突風は自社加重ブレンド）・日をタップすると下の表もその日に切り替わります</p>
               <div class="dailygrid" id="dailyGrid"></div>
-            </div>
-            <div class="fcpanel" role="tabpanel" aria-label="向こう2週間">
-              <p class="small fcsub">全モデル平均・横並び表示（日付が横に並びます）</p>
-              <div class="wklist" id="wkList" aria-label="向こう2週間の日別予報（横スクロール）"><p class="small">読み込み中…</p></div>
-            </div>
+              <div class="cmp-block" aria-label="モデル別予報の比較">
+        <div class="cmp-ctlrow">
+          <div class="tabs" id="rangeTabs" role="tablist" aria-label="比較表の時間帯切替">
+            <button type="button" data-range="day">日中<span class="range-hours">（6–15時）</span></button>
+            <button type="button" data-range="evening" class="on">夕方〜夜<span class="range-hours">（16–22時）</span></button>
+            <button type="button" data-range="all">全日</button>
           </div>
-        </div>
-      </section>
-
-
-      <!-- ======== モデル比較 ======== -->
-      <section class="card" aria-label="モデル別予報の比較">
-        <div class="sec-head"><h2 class="sec">モデル別予報の比較 <span class="sub">同じ地点・同じ時刻を5モデル横並び</span></h2><button type="button" class="info-btn" data-tips="compare" aria-label="モデル比較の見方を表示">i</button></div>
-        <div class="tabs" id="dateTabs" role="tablist"></div>
-        <div class="tabs" id="rangeTabs">
-          <button type="button" data-range="day">日中（6–15時）</button>
-          <button type="button" data-range="evening" class="on">夕方〜夜（16–22時）</button>
-          <button type="button" data-range="all">全日</button>
+          <button type="button" class="info-btn" data-tips="compare" aria-label="モデル別予報の比較の見方を表示">i</button>
         </div>
         <div class="cmpwrap">
           <table class="cmp" id="cmpTable">
@@ -207,7 +200,16 @@
         </div>
         <p class="small" id="cmpNote" style="margin:8px 0 0"></p>
         <div class="dgrid" id="detailGrid"></div>
+              </div>
+            </div>
+            <div class="fcpanel" role="tabpanel" aria-label="向こう2週間">
+              <p class="small fcsub">全モデル平均・横並び表示（日付が横に並びます）</p>
+              <div class="wklist" id="wkList" aria-label="向こう2週間の日別予報（横スクロール）"><p class="small">読み込み中…</p></div>
+            </div>
+          </div>
+        </div>
       </section>
+
 
       <!-- ======== 気象庁の文章予報 ======== -->
       <section class="card" id="jmaTextCard" hidden aria-label="気象庁の予報文">
@@ -290,7 +292,7 @@
     <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="app.js?v=1797269448"></script>
+    <script src="app.js?v=1797270190"></script>
     
   </body>
 </html>
