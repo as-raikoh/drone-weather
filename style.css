@@ -367,7 +367,8 @@
       @media (max-width: 560px) { .tabs button { font-size: 11.5px; padding: 7px 2px; letter-spacing: -0.02em; } }
 
       /* ---------- 予報タブ（この先2時間／向こう3日／向こう2週間・横スライド切替） ---------- */
-      .fctabs { margin: 0 0 10px; }
+      .fctabs { margin: 0 0 10px; flex-wrap: nowrap; max-width: 480px; }
+      .fctabs button { flex: 1 1 0; min-width: 0; padding: 4px 2px; white-space: nowrap; }
       .fcviewport {
         overflow: hidden;
         transition: height .38s ease;
@@ -503,6 +504,18 @@
         background: linear-gradient(90deg, #9fd8f6, #3d9be9, #1d4ed8, #22c55e, #facc15, #f97316, #ef4444, #a855f7); }
 
       /* ---------- layer toggle / wind particles ---------- */
+      [hidden] { display: none !important; }
+      /* ---------- 上部タブ（現在の時間帯／雨雲レーダー／風の流れ） ---------- */
+      .toptabs { margin: 12px 0 0; }
+      .toptabs button { padding: 10px 4px; min-height: 3rem; font-size: 15px; font-weight: 900; }
+      @media (max-width: 560px) { .toptabs button { font-size: 13.5px; } }
+      /* ---------- 向こう3日間の中のモデル比較 ---------- */
+      .cmp-block { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+      .cmp-ctlrow { display: flex; gap: 6px; align-items: center; }
+      .cmp-ctlrow .tabs { flex: 1; min-width: 0; margin: 0; }
+      .cmp-ctlrow .info-btn { width: 26px; height: 26px; min-width: 26px; min-height: 26px; font-size: 13px; }
+      .cmp-ctlrow .range-hours { font-size: .82em; letter-spacing: -0.02em; }
+      @media (max-width: 560px) { .cmp-ctlrow .tabs button { font-size: 11px; letter-spacing: -0.03em; padding: 7px 1px; } }
       .layertabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 10px; }
       .layertabs button { border-radius: 999px; padding: 4px 16px; }
       .mapwrap { position: relative; }
