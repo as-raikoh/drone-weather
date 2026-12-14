@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=1796811229">
+    <link rel="stylesheet" href="style.css?v=1797269448">
   </head>
   <body>
     <main>
@@ -158,7 +158,7 @@
         <div class="fcviewport" id="fcViewport">
           <div class="fctrack" id="fcTrack">
             <div class="fcpanel" role="tabpanel" aria-label="この先2時間">
-              <p class="small fcsub">15分刻み・統合モデル（best_match）</p>
+              <p class="small fcsub">15分刻み・統合（風速・突風は自社加重ブレンド）</p>
               <div class="minnote" id="minNote" hidden>
                 <div class="minnote-h">変化の見通し</div>
                 <div id="minNoteBody"></div>
@@ -166,7 +166,7 @@
               <div class="minwrap"><div class="minrow" id="minRow"></div></div>
             </div>
             <div class="fcpanel" role="tabpanel" aria-label="向こう3日">
-              <p class="small fcsub">統合モデル・タップでその日に切替</p>
+              <p class="small fcsub">統合（風速・突風は自社加重ブレンド）・タップでその日に切替</p>
               <div class="dailygrid" id="dailyGrid"></div>
             </div>
             <div class="fcpanel" role="tabpanel" aria-label="向こう2週間">
@@ -203,6 +203,7 @@
           <span><span class="sw" style="background:var(--danger-bg);border:1px solid var(--danger)"></span>危険</span>
           <span>風速の数字：<b class="lg-max">赤字</b>＝その時刻の最大／<b class="lg-min">青字</b>＝最小</span>
           <span>黄色い時刻見出し＝モデル間のバラつきが大きい時刻（「バラつき」行も強調）</span>
+          <span>統合の風速・突風＝実測検証に基づく自社加重ブレンド（詳細は統合行のⓘ）</span>
         </div>
         <p class="small" id="cmpNote" style="margin:8px 0 0"></p>
         <div class="dgrid" id="detailGrid"></div>
@@ -272,7 +273,8 @@
         <p style="margin:0">
           データ出典：数値予報は <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（気象庁 JMA / 欧州 ECMWF / 米国 NOAA-GFS / ドイツ気象局 DWD-ICON の各モデル）、
           予報文と雨雲レーダーは<a href="https://www.jma.go.jp/bosai/forecast/" target="_blank" rel="noopener">気象庁</a>、レーダーの予備ソースは RainViewer、地図タイルは切替可能（標準＝© OpenStreetMap contributors／航空写真＝Esri／地理院地図・航空写真＝国土地理院）。
-          取得時刻：<span class="mono" id="fetchedAt">—</span>（開いた時点のライブ取得です。再読み込みで最新化されます）
+          取得時刻：<span class="mono" id="fetchedAt">—</span>（開いた時点のライブ取得です。再読み込みで最新化されます）<br />
+          「統合」の風速・突風は、実測検証（アメダス照合）に基づく自社加重ブレンド（JMA／ECMWF／GFS／ICON）です。係数は最寄りの検証地点（TTF／豊洲ぐるり公園／片瀬漁港白灯台／星野リゾート トマム、100km以内）のものを使い、離れた地点では均等ブレンドにします。気温・降水・天気は従来の統合モデル（best_match）の値です。
         </p>
         <p style="margin:6px 0 0">このページの判定は目安です。実際の飛行可否は、現地の実測風・主催者/運航責任者の判断・運航マニュアルを優先してください。</p>
       </footer>
@@ -288,7 +290,7 @@
     <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="app.js?v=1796811229"></script>
+    <script src="app.js?v=1797269448"></script>
     
   </body>
 </html>
