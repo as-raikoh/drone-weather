@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=1797744565">
+    <link rel="stylesheet" href="style.css?v=1797745578">
   </head>
   <body>
     <main>
@@ -366,6 +366,17 @@
             </div>
           </div>
         </details>
+
+        <section class="card hist-answer" aria-label="答え合わせ">
+          <h2 class="sec">答え合わせ <span class="sub">統合型の予報と実績（夕方〜夜 17〜22時）</span></h2>
+          <p class="loading" id="histAnswerLoading" hidden>答え合わせを作成中…（当時の予報と実績を取得しています）</p>
+          <div class="hist-err" id="histAnswerErr" hidden>
+            <span id="histAnswerErrMsg"></span><br />
+            <button type="button" id="btnHistAnswerRetry">再試行</button>
+          </div>
+          <p class="hist-answer-text" id="histAnswerText" hidden></p>
+          <p class="tiny hist-answer-note">統合型（風・突風は加重ブレンド、天気・降水は自動選択モデル）と実績（再解析・目安）の比較です</p>
+        </section>
       </div>
     </div>
 
@@ -379,7 +390,7 @@
     <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="app.js?v=1797744565"></script>
+    <script src="app.js?v=1797745578"></script>
     
   </body>
 </html>
