@@ -475,9 +475,9 @@
       @media (max-width: 560px) { .cmp { font-size: 12px; } .cmp th, .cmp td { padding: 4px 2px; } .cmp th.hour-h, .cmp td.hour-cell { min-width: 58px; width: 58px; } .cmp th.sticky-col, .cmp td.sticky-col { min-width: 88px; max-width: 88px; } }
       .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--ink2); margin-top: 8px; }
       .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
-      .legend .lg-max { color: #dc2626; }
-      .legend .lg-min { color: #2563eb; }
-      @media (prefers-color-scheme: dark) { .legend .lg-max { color: #f87171; } .legend .lg-min { color: #60a5fa; } }
+      .lg-max { color: #dc2626; }
+      .lg-min { color: #2563eb; }
+      @media (prefers-color-scheme: dark) { .lg-max { color: #f87171; } .lg-min { color: #60a5fa; } }
 
       /* ---------- detail grid ---------- */
       .dgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
@@ -557,6 +557,100 @@
       footer { margin-top: 20px; font-size: 12px; color: var(--ink3); line-height: 1.7; }
       footer a { color: var(--accent); }
       .leaflet-container { font: inherit; }
+
+      /* ---------- 過去の天気（全画面ビュー） ---------- */
+      .hist-open-btn {
+        flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+        border-radius: 999px; padding: 6px 14px; font-size: 14px;
+      }
+      .hist-open-btn svg { display: block; }
+      .hist-overlay {
+        position: fixed; inset: 0; z-index: 2500;
+        background: var(--bg); color: var(--ink);
+        overflow-y: auto; -webkit-overflow-scrolling: touch;
+      }
+      .hist-overlay[hidden] { display: none; }
+      .hist-inner {
+        max-width: 880px; margin: 0 auto;
+        padding: 0 12px calc(40px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .hist-head {
+        position: sticky; top: 0; z-index: 10;
+        background: var(--bg);
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 0 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      .hist-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 18px; font-weight: 900; }
+      .hist-loc { margin-top: 12px; font-size: 17px; font-weight: 900; overflow-wrap: anywhere; }
+      .hist-locmeta { font-size: 12px; color: var(--ink2); }
+      .hist-datectl { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .hist-datectl input[type="date"] {
+        flex: 1; min-width: 150px; font: inherit; font-size: 16px; font-weight: 700;
+        border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+        background: var(--surface); color: var(--ink); min-height: 2.5rem;
+      }
+      .hist-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+      .hist-quick button { border-radius: 999px; padding: 4px 14px; font-size: 13px; }
+      .hist-quick button.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+      .hist-sec-head { display: flex; align-items: flex-start; gap: 8px; }
+      .hist-sec-head h2.sec { flex: 1; min-width: 0; }
+      .hist-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+      @media (max-width: 560px) { .hist-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .hist-summary .cell { background: var(--surface2); border-radius: 8px; padding: 10px; min-width: 0; overflow-wrap: anywhere; }
+      .hist-summary .k { font-size: 11px; color: var(--ink2); font-weight: 700; }
+      .hist-summary .v { font-size: 20px; font-weight: 700; }
+      .hist-summary .v small { font-size: 12px; color: var(--ink2); font-weight: 500; }
+      .hist-summary .at { font-size: 11.5px; color: var(--ink2); }
+      .hist-evening-note {
+        margin-top: 8px; background: var(--warn-bg); color: var(--warn);
+        border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 700; line-height: 1.6;
+      }
+      .hist-chartwrap { margin-top: 12px; }
+      .hist-chart { display: block; width: 100%; height: auto; }
+      .hist-chart .band { fill: var(--warn-bg); opacity: .7; }
+      .hist-chart .grid { stroke: var(--line); stroke-width: 1; }
+      .hist-chart .axis { fill: var(--ink3); font-size: 11px; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .hist-chart .bandlabel { fill: var(--warn); font-size: 11px; font-weight: 700; }
+      .hist-chart .gustbar { fill: var(--accent); opacity: .32; }
+      .hist-chart .windbar { fill: var(--accent); }
+      .hist-chart .windbar.lv-warn { fill: var(--warn); }
+      .hist-chart .windbar.lv-danger { fill: var(--danger); }
+      .hist-chart .rainbar2 { fill: #2563eb; opacity: .9; }
+      .hist-chart .thline { stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .hist-chart .thline.warn { stroke: var(--warn); }
+      .hist-chart .thline.danger { stroke: var(--danger); }
+      .hist-chart .thlabel { font-size: 10.5px; font-weight: 700; }
+      .hist-chart .thlabel.warn { fill: var(--warn); }
+      .hist-chart .thlabel.danger { fill: var(--danger); }
+      .hist-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--ink2); margin-top: 6px; }
+      .hist-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+      .hist-cells { margin-top: 10px; }
+      .histcell { flex: 0 0 96px; width: 96px; min-width: 96px; }
+      .histcell.evening { background: var(--sel-bg); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+      .histcell .p, .histcell .tp { font-size: 11px; color: var(--ink2); white-space: nowrap; }
+      .hist-err {
+        background: var(--danger-bg); color: var(--danger); border-radius: 8px;
+        padding: 12px; font-size: 13.5px; font-weight: 700; line-height: 1.65; margin-top: 12px;
+      }
+      .hist-err button { margin-top: 8px; }
+      details.hist-forecast {
+        padding: 0; overflow: hidden;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 10px; box-shadow: var(--shadow); margin-top: 12px;
+      }
+      details.hist-forecast > summary {
+        list-style: none; cursor: pointer;
+        display: flex; align-items: center; gap: 10px;
+        padding: 14px; min-height: 3.25rem;
+      }
+      details.hist-forecast > summary::-webkit-details-marker { display: none; }
+      details.hist-forecast > summary::marker { content: ""; }
+      .hist-forecast-main { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .hist-forecast-title { font-size: 15px; font-weight: 900; white-space: nowrap; }
+      .hist-forecast-sub { font-size: 12px; font-weight: 500; color: var(--ink2); }
+      details.hist-forecast[open] > summary .ai-summary-chevron { transform: rotate(180deg); }
+      .hist-forecast-body { padding: 0 14px 14px; }
 
       /* ---------- Tips（ⓘポップアップ） ---------- */
       .loc-head { display: flex; align-items: flex-start; gap: 8px; }
