@@ -651,6 +651,10 @@
       .hist-forecast-sub { font-size: 12px; font-weight: 500; color: var(--ink2); }
       details.hist-forecast[open] > summary .ai-summary-chevron { transform: rotate(180deg); }
       .hist-forecast-body { padding: 0 14px 14px; }
+      /* ---------- 答え合わせ（過去画面の一番下・自動表示） ---------- */
+      .hist-answer-text { margin: 8px 0 0; font-size: 15.5px; line-height: 1.85; overflow-wrap: anywhere; }
+      .hist-answer-note { margin: 10px 0 0; line-height: 1.6; }
+      .hist-answer .hist-err { margin-top: 10px; }
 
       /* ---------- Tips（ⓘポップアップ） ---------- */
       .loc-head { display: flex; align-items: flex-start; gap: 8px; }
