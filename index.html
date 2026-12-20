@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=1797270190">
+    <link rel="stylesheet" href="style.css?v=1797744565">
   </head>
   <body>
     <main>
@@ -18,6 +18,10 @@
       <section class="card locbar" aria-label="地点の選択">
         <div class="loc-head">
           <div class="locname" id="locName">TTF（豊田市足助地区）</div>
+          <button type="button" class="hist-open-btn" id="btnHistory" aria-label="過去の天気を見る">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3.2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            過去
+          </button>
           <button type="button" class="info-btn" data-tips="location" aria-label="地点とお気に入りの使い方を表示">i</button>
         </div>
         <div class="btnrow">
@@ -282,6 +286,89 @@
       </footer>
     </main>
 
+    <!-- ======== 過去の天気（全画面ビュー） ======== -->
+    <div class="hist-overlay" id="histOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="histTitle">
+      <div class="hist-inner">
+        <div class="hist-head">
+          <button type="button" id="btnHistBack">← 戻る</button>
+          <h2 id="histTitle">過去の天気</h2>
+        </div>
+        <div class="hist-loc" id="histLocName">—</div>
+        <div class="hist-locmeta mono" id="histLocMeta">—</div>
+
+        <div class="hist-datectl">
+          <button type="button" id="btnHistPrev" aria-label="前日">← 前日</button>
+          <input type="date" id="histDate" aria-label="日付" />
+          <button type="button" id="btnHistNext" aria-label="翌日">翌日 →</button>
+        </div>
+        <div class="hist-quick" id="histQuick" aria-label="日付のクイック選択">
+          <button type="button" data-hist-days="1">昨日</button>
+          <button type="button" data-hist-days="2">一昨日</button>
+          <button type="button" data-hist-days="7">1週間前</button>
+        </div>
+
+        <section class="card" aria-label="実績（再解析・目安）">
+          <div class="hist-sec-head">
+            <h2 class="sec">実績（再解析・目安） <span class="sub" id="histActualDate">—</span></h2>
+            <button type="button" class="info-btn" data-tips="past_actual" aria-label="実績データと5つのモデルの説明を表示">i</button>
+          </div>
+          <p class="loading" id="histActualLoading" hidden>実績を取得中…</p>
+          <div class="hist-err" id="histActualErr" hidden>
+            <span id="histActualErrMsg"></span><br />
+            <button type="button" id="btnHistActualRetry">再試行</button>
+          </div>
+          <div id="histActualBody" hidden>
+            <div class="hist-summary" id="histSummary"></div>
+            <p class="hist-evening-note" id="histEveningNote" hidden></p>
+            <div class="hist-chartwrap" id="histChartWrap"></div>
+            <div class="hist-legend">
+              <span><span class="sw" style="background:var(--accent)"></span>風速</span>
+              <span><span class="sw" style="background:var(--accent);opacity:.32"></span>突風</span>
+              <span><span class="sw" style="background:#2563eb"></span>降水量（下部の青バー）</span>
+              <span>黄色い帯＝17〜22時</span>
+              <span>破線＝風速の注意／危険ライン（設定の閾値）</span>
+            </div>
+            <div class="minwrap hist-cells"><div class="minrow" id="histHourRow" aria-label="時間別の実績（横スクロール）"></div></div>
+            <p class="tiny" style="margin:2px 0 0">時間別セルは横にスクロールできます。枠が青いコマが17〜22時です。</p>
+          </div>
+        </section>
+
+        <details class="card hist-forecast" id="histForecastDetails">
+          <summary>
+            <span class="hist-forecast-main">
+              <span class="hist-forecast-title">当時の予報を見る</span>
+              <span class="hist-forecast-sub">その日に各モデルが何を予報していたか</span>
+            </span>
+            <button type="button" class="info-btn" data-tips="past_models" aria-label="5つのモデルの説明を表示">i</button>
+            <span class="ai-summary-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </summary>
+          <div class="hist-forecast-body">
+            <p class="small" style="margin:0">同じ地点・同じ日について、当時出ていた5モデルの予報です。風速の数字：<b class="lg-max">赤字</b>＝その時刻の最大／<b class="lg-min">青字</b>＝最小。セルの色は設定の閾値による判定（目安内／注意／危険）です。</p>
+            <p class="loading" id="histFcLoading" hidden>当時の予報を取得中…（5モデル分）</p>
+            <div class="hist-err" id="histFcErr" hidden>
+              <span id="histFcErrMsg"></span><br />
+              <button type="button" id="btnHistFcRetry">再試行</button>
+            </div>
+            <div id="histFcBody" hidden>
+              <div class="cmpwrap" id="histCmpWrap">
+                <table class="cmp" id="histCmpTable">
+                  <thead><tr id="histCmpHeadRow"><th class="sticky-col" style="text-align:left">モデル</th></tr></thead>
+                  <tbody id="histCmpBody"></tbody>
+                </table>
+              </div>
+              <div class="legend">
+                <span><span class="sw" style="background:var(--ok-bg);border:1px solid var(--ok)"></span>目安内</span>
+                <span><span class="sw" style="background:var(--warn-bg);border:1px solid var(--warn)"></span>注意</span>
+                <span><span class="sw" style="background:var(--danger-bg);border:1px solid var(--danger)"></span>危険</span>
+                <span>黄色い時刻見出し＝モデル間のバラつきが大きい時刻</span>
+              </div>
+              <p class="small" id="histCmpNote" style="margin:8px 0 0"></p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
     <div class="tips-overlay" id="tipsOverlay" hidden>
       <div class="tips-dialog" role="dialog" aria-modal="true" aria-labelledby="tipsTitle">
         <div class="tips-head"><h3 id="tipsTitle">Tips</h3><button type="button" class="tips-close" id="tipsClose" aria-label="閉じる">×</button></div>
@@ -292,7 +379,7 @@
     <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="app.js?v=1797270190"></script>
+    <script src="app.js?v=1797744565"></script>
     
   </body>
 </html>
